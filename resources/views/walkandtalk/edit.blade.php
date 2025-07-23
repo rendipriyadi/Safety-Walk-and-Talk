@@ -20,6 +20,19 @@
                      <div class="invalid-feedback d-block">{{ $message }}</div>
                 @enderror
                 
+                <div id="foto-preview-container" class="mt-2 d-flex flex-wrap gap-2"></div>
+                <button type="button" class="btn btn-secondary mt-2" id="openCameraBtn">Ambil Foto</button>
+                <div id="cameraContainer" style="display:none; margin-top:10px;">
+                    <div class="camera-wrapper">
+                        <video id="video" autoplay playsinline style="width: 100%; max-width: 500px; border-radius: 8px;"></video>
+                        <canvas id="canvas" style="display: none;"></canvas>
+                        <div class="d-flex justify-content-between mt-2">
+                            <button type="button" class="btn btn-danger" id="closeCameraBtn">Tutup Kamera</button>
+                            <button type="button" class="btn btn-success" id="captureBtn">Ambil Foto</button>
+                        </div>
+                    </div>
+                </div>
+                
                 <div class="mt-3">
                     <label class="form-label">Foto Saat Ini:</label>
                     <div id="current-photos" class="d-flex flex-wrap gap-2">
@@ -91,49 +104,162 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    // --- Elements ---
     const fotoInput = document.getElementById('Foto');
     const previewContainer = document.getElementById('foto-preview-container');
     const currentPhotosContainer = document.getElementById('current-photos');
-    let files = [];
+    const openCameraBtn = document.getElementById('openCameraBtn');
+    const cameraContainer = document.getElementById('cameraContainer');
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const captureBtn = document.getElementById('captureBtn');
+    const closeCameraBtn = document.getElementById('closeCameraBtn');
+    
+    // --- State ---
+    let fileStore = []; // Store untuk file baru
+    let existingPhotos = []; // Store untuk foto yang sudah ada
+    let stream = null;
     const MAX_FILES = 5;
-
+    
+    // Inisialisasi existing photos
+    document.querySelectorAll('input[name="existing_photos[]"]').forEach(input => {
+        existingPhotos.push(input.value);
+    });
+    
+    // --- File Input Handling ---
     fotoInput.addEventListener('change', function(event) {
         const newFiles = Array.from(event.target.files);
-        
-        if (newFiles.length > 0) {
-            // Sembunyikan foto lama jika ada file baru yang dipilih
-            currentPhotosContainer.style.display = 'none';
-        } else {
-            currentPhotosContainer.style.display = 'flex';
-        }
+        // Saat user memilih file, kombinasikan dengan file dari kamera
+        const cameraFiles = fileStore.filter(f => f.name.startsWith('camera-'));
+        addFiles([...cameraFiles, ...newFiles], true);
+    });
 
-        if (newFiles.length > MAX_FILES) {
-            alert(`Anda hanya dapat mengunggah maksimal ${MAX_FILES} foto.`);
-            fotoInput.value = ''; // Reset input
-            previewContainer.innerHTML = ''; // Hapus pratinjau
-            currentPhotosContainer.style.display = 'flex'; // Tampilkan lagi foto lama
+    // --- Camera Handling ---
+    openCameraBtn.addEventListener('click', async function () {
+        if (getTotalPhotos() >= MAX_FILES) {
+            alert(`Anda sudah mencapai batas maksimal ${MAX_FILES} foto.`);
             return;
         }
-        
-        files = newFiles;
-        renderPreviews();
+        cameraContainer.style.display = 'block';
+        openCameraBtn.style.display = 'none';
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        } catch (e) {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            } catch (err) {
+                alert('Tidak dapat mengakses kamera. Pastikan kamera diaktifkan dan izin diberikan.');
+                stopCamera();
+                return;
+            }
+        }
+        video.srcObject = stream;
     });
+
+    captureBtn.addEventListener('click', function () {
+        if (getTotalPhotos() >= MAX_FILES) {
+            alert(`Batas maksimal ${MAX_FILES} foto tercapai.`);
+            stopCamera();
+            return;
+        }
+
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+
+        canvas.toBlob(function (blob) {
+            const newFile = new File([blob], `camera-${Date.now()}.jpg`, { type: 'image/jpeg' });
+            addFiles([newFile]); // Add camera photo to fileStore
+        }, 'image/jpeg', 0.95);
+        
+        // Keep camera open for more photos if limit not reached
+        if (getTotalPhotos() + 1 >= MAX_FILES) {
+            stopCamera();
+        }
+    });
+
+    closeCameraBtn.addEventListener('click', stopCamera);
+
+    // --- Helper Functions ---
+    function getTotalPhotos() {
+        return fileStore.length + existingPhotos.length;
+    }
+    
+    function addFiles(newFiles, isReplacement = false) {
+        let combined = isReplacement ? newFiles : [...fileStore, ...newFiles];
+
+        if (combined.length + existingPhotos.length > MAX_FILES) {
+            alert(`Total foto tidak boleh lebih dari ${MAX_FILES}.`);
+            // Trim the excess files
+            combined = combined.slice(0, MAX_FILES - existingPhotos.length);
+        }
+        
+        fileStore = combined;
+        updateFileInput();
+        renderPreviews();
+
+        if (getTotalPhotos() >= MAX_FILES) {
+            openCameraBtn.style.display = 'none';
+            stopCamera();
+        } else {
+            openCameraBtn.style.display = 'inline-block';
+        }
+    }
+
+    function stopCamera() {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            stream = null;
+        }
+        video.srcObject = null;
+        cameraContainer.style.display = 'none';
+        if (getTotalPhotos() < MAX_FILES) {
+            openCameraBtn.style.display = 'inline-block';
+        }
+    }
 
     function renderPreviews() {
         previewContainer.innerHTML = '';
-        files.forEach((file) => {
+        fileStore.forEach((file, index) => {
             const reader = new FileReader();
             reader.onload = function(e) {
+                const imgContainer = document.createElement('div');
+                imgContainer.className = 'position-relative';
+                
                 const img = document.createElement('img');
                 img.src = e.target.result;
+                img.className = 'img-thumbnail';
                 img.style.width = '100px';
                 img.style.height = '100px';
                 img.style.objectFit = 'cover';
-                img.className = 'img-thumbnail';
-                previewContainer.appendChild(img);
+                
+                const removeBtn = document.createElement('button');
+                removeBtn.className = 'btn btn-danger btn-sm position-absolute';
+                removeBtn.style.top = '0';
+                removeBtn.style.right = '0';
+                removeBtn.innerHTML = '&times;';
+                removeBtn.type = 'button';
+                removeBtn.addEventListener('click', function() {
+                    fileStore = fileStore.filter((_, i) => i !== index);
+                    updateFileInput();
+                    renderPreviews();
+                    if (getTotalPhotos() < MAX_FILES) {
+                        openCameraBtn.style.display = 'inline-block';
+                    }
+                });
+                
+                imgContainer.appendChild(img);
+                imgContainer.appendChild(removeBtn);
+                previewContainer.appendChild(imgContainer);
             }
             reader.readAsDataURL(file);
         });
+    }
+
+    function updateFileInput() {
+        const dataTransfer = new DataTransfer();
+        fileStore.forEach(file => dataTransfer.items.add(file));
+        fotoInput.files = dataTransfer.files;
     }
 
     // Hapus foto yang ada
@@ -142,9 +268,12 @@ document.addEventListener('DOMContentLoaded', function() {
             const photoContainer = this.closest('.position-relative');
             const fotoName = photoContainer.querySelector('input[type="hidden"]').value;
 
-            // Hapus dari daftar foto yang ada
-            currentPhotosContainer.removeChild(photoContainer);
-
+            // Hapus dari array existingPhotos
+            existingPhotos = existingPhotos.filter(name => name !== fotoName);
+            
+            // Hapus dari DOM
+            photoContainer.remove();
+            
             // Tambah input hidden untuk foto yang dihapus
             const deletedPhotosInput = document.getElementById('deleted-photos');
             if (deletedPhotosInput) {
@@ -155,7 +284,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 newDeletedPhotosInput.name = 'deleted_photos';
                 newDeletedPhotosInput.id = 'deleted-photos';
                 newDeletedPhotosInput.value = `${fotoName},`;
-                fotoInput.closest('form').appendChild(newDeletedPhotosInput);
+                document.querySelector('form').appendChild(newDeletedPhotosInput);
+            }
+            
+            // Update tombol kamera
+            if (getTotalPhotos() < MAX_FILES) {
+                openCameraBtn.style.display = 'inline-block';
             }
         });
     });
