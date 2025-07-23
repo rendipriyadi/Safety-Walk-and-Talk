@@ -26,10 +26,6 @@
             <h3>LAPORAN DITUGASKAN</h3>
             <div class="number">{{ $laporanDitugaskan }}</div>
         </div>
-        <div class="stats-card card-green">
-            <h3>LAPORAN DIPROSES</h3>
-            <div class="number">{{ $laporanDiproses }}</div>
-        </div>
         <div class="stats-card card-red">
             <h3>LAPORAN SELESAI</h3>
             <div class="number">{{ $laporanSelesai }}</div>

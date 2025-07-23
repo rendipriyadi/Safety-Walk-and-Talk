@@ -232,7 +232,6 @@ class laporanController extends Controller
         // Hitung total laporan
         $totalLaporan = laporan::count();
         $laporanDitugaskan = laporan::where('status', 'Ditugaskan')->count();
-        $laporanDiproses = laporan::where('status', 'Proses')->count();
         $laporanSelesai = laporan::where('status', 'Selesai')->count();
 
         // Get all departments for filter
@@ -241,7 +240,6 @@ class laporanController extends Controller
         return view('walkandtalk.dashboard', compact(
             'totalLaporan',
             'laporanDitugaskan',
-            'laporanDiproses',
             'laporanSelesai',
             'departemens'
         ));
@@ -256,28 +254,20 @@ class laporanController extends Controller
     public function storeTindakan(Request $request, $id)
     {
         $rules = [
-            'status' => 'required|in:Ditugaskan,Proses,Selesai',
+            'status' => 'required|in:Ditugaskan,Selesai'
         ];
 
         $messages = [
-            'status.required' => 'Silakan pilih status tindakan.',
-            'status.in' => 'Status yang dipilih tidak valid.'
+            'status.required' => 'Status laporan harus dipilih.',
+            'status.in' => 'Status harus Ditugaskan atau Selesai.'
         ];
 
         if ($request->status === 'Selesai') {
             $rules['Tanggal'] = 'required|date';
-            $rules['deskripsi_penyelesaian'] = 'required|string|max:1000';
-            $rules['Foto'] = 'nullable|array|max:5';
-            $rules['Foto.*'] = 'image|mimes:jpg,png,jpeg,gif,svg|max:2048';
-
-            $messages += [
-                'Tanggal.required' => 'Tanggal penyelesaian wajib diisi.',
-                'deskripsi_penyelesaian.required' => 'Deskripsi penyelesaian wajib diisi.',
-                'Foto.max' => 'Anda hanya dapat mengunggah maksimal 5 foto penyelesaian.',
-                'Foto.*.image' => 'File penyelesaian harus berupa gambar.',
-                'Foto.*.mimes' => 'Format foto penyelesaian tidak valid.',
-                'Foto.*.max' => 'Ukuran setiap foto penyelesaian maksimal 2MB.',
-            ];
+            $rules['deskripsi_penyelesaian'] = 'required|string';
+            
+            $messages['Tanggal.required'] = 'Tanggal penyelesaian harus diisi untuk status Selesai.';
+            $messages['deskripsi_penyelesaian.required'] = 'Deskripsi penyelesaian harus diisi untuk status Selesai.';
         }
 
         $request->validate($rules, $messages);
@@ -285,23 +275,31 @@ class laporanController extends Controller
         $laporan = laporan::findOrFail($id);
         
         if ($request->status === 'Selesai') {
-            $fotoPenyelesaianNames = [];
+            // Proses untuk status Selesai
+            $fotoFileNames = [];
             if ($request->hasFile('Foto')) {
                 foreach ($request->file('Foto') as $file) {
-                    $fileName = 'Penyelesaian-' . uniqid() . '.' . $file->extension();
+                    $fileName = 'Foto-' . uniqid() . '.' . $file->extension();
                     $file->move(public_path('images'), $fileName);
-                    $fotoPenyelesaianNames[] = $fileName;
+                    $fotoFileNames[] = $fileName;
                 }
             }
-
-            Penyelesaian::updateOrCreate(
-                ['laporan_id' => $laporan->id],
-                [
+            
+            // Buat atau update record penyelesaian
+            if ($laporan->penyelesaian) {
+                $laporan->penyelesaian->update([
                     'Tanggal' => $request->Tanggal,
+                    'Foto' => $fotoFileNames,
                     'deskripsi_penyelesaian' => $request->deskripsi_penyelesaian,
-                    'Foto' => $fotoPenyelesaianNames // PERBAIKAN: Berikan array langsung, bukan JSON string
-                ]
-            );
+                ]);
+            } else {
+                Penyelesaian::create([
+                    'laporan_id' => $laporan->id,
+                    'Tanggal' => $request->Tanggal,
+                    'Foto' => $fotoFileNames,
+                    'deskripsi_penyelesaian' => $request->deskripsi_penyelesaian,
+                ]);
+            }
         }
 
         $laporan->update(['status' => $request->status]);

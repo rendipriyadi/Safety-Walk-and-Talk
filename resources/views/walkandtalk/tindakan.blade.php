@@ -41,10 +41,9 @@
             </div>
             <div class="mb-3">
                 <label for="status" class="form-label">Status:</label>
-                <select class="form-select @error('status') is-invalid @enderror" id="status" name="status" required>
-                    <option value="Ditugaskan" {{ old('status', $laporan->status) == 'Ditugaskan' ? 'selected' : '' }}>Ditugaskan</option>
-                    <option value="Proses" {{ old('status', $laporan->status) == 'Proses' ? 'selected' : '' }}>Proses</option>
-                    <option value="Selesai" {{ old('status', $laporan->status) == 'Selesai' ? 'selected' : '' }}>Selesai</option>
+                <select class="form-control @error('status') is-invalid @enderror" id="status" name="status" required>
+                    <option value="Ditugaskan" {{ $laporan->status == 'Ditugaskan' ? 'selected' : '' }}>Ditugaskan</option>
+                    <option value="Selesai" {{ $laporan->status == 'Selesai' ? 'selected' : '' }}>Selesai</option>
                 </select>
                 @error('status')
                     <div class="invalid-feedback">{{ $message }}</div>

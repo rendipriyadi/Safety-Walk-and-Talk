@@ -78,7 +78,6 @@
                 <label for="status" class="form-label">Status:</label>
                 <select class="form-select" id="status" name="status" required>
                     <option value="Ditugaskan" {{ $laporan->status == 'Ditugaskan' ? 'selected' : '' }}>Ditugaskan</option>
-                    <option value="Proses" {{ $laporan->status == 'Proses' ? 'selected' : '' }}>Proses</option>
                     <option value="Selesai" {{ $laporan->status == 'Selesai' ? 'selected' : '' }}>Selesai</option>
                 </select>
             </div>

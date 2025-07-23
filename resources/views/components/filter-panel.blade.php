@@ -49,10 +49,7 @@
                     <select class="form-select filter-control" id="status" name="status">
                         <option value="">Semua Status</option>
                         <option value="Ditugaskan">Ditugaskan</option>
-                        <option value="Proses">Proses</option>
-                        @if(isset($includeSelesai) && $includeSelesai)
                         <option value="Selesai">Selesai</option>
-                        @endif
                     </select>
                 </div>
                 @endif
