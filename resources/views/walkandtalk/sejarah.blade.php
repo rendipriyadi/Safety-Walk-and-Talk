@@ -272,32 +272,69 @@ $(document).ready(function() {
         $.get('/laporan/penyelesaian/' + laporanId, function(response) {
             if (response.success) {
                 var html = '';
+                
+                // Bagian Tanggal
                 if (response.Tanggal) {
-                    html += '<div class="mb-3"><strong>Tanggal Selesai:</strong> ' + response.Tanggal + '</div>';
-                }
-                if (response.deskripsi_penyelesaian) {
-                    html += '<div class="mb-3"><strong>Deskripsi:</strong><br><p class="mb-0">' + response.deskripsi_penyelesaian + '</p></div>';
+                    html += '<div class="mb-3">';
+                    html += '<h6 class="fw-bold">Tanggal Penyelesaian:</h6>';
+                    html += '<p>' + response.Tanggal + '</p>';
+                    html += '</div>';
                 }
                 
-                // PERBAIKAN: Logika untuk menampilkan galeri foto penyelesaian
-                html += '<strong>Foto Penyelesaian:</strong>';
+                // Bagian Foto - Ubah menjadi carousel jika ada foto
+                html += '<div class="mb-3">';
+                html += '<h6 class="fw-bold">Foto Penyelesaian:</h6>';
+                
                 if (response.Foto && Array.isArray(response.Foto) && response.Foto.length > 0) {
-                    html += '<div class="d-flex flex-wrap gap-2 mt-2">';
-                    response.Foto.forEach(function(fotoUrl) {
-                        // Tampilkan sebagai thumbnail yang bisa diklik untuk membuka di tab baru
-                        html += `
-                            <a href="${fotoUrl}" target="_blank" rel="noopener noreferrer" title="Lihat gambar penuh">
-                                <img src="${fotoUrl}" alt="Foto Penyelesaian" class="img-thumbnail" style="width:120px; height:120px; object-fit:cover;">
-                            </a>
-                        `;
+                    // Buat carousel untuk foto
+                    html += '<div id="penyelesaianPhotoCarousel" class="carousel slide" data-bs-ride="carousel">';
+                    html += '<div class="carousel-inner">';
+                    
+                    // Loop untuk setiap foto
+                    response.Foto.forEach(function(photoUrl, index) {
+                        var activeClass = index === 0 ? 'active' : '';
+                        html += '<div class="carousel-item ' + activeClass + '">';
+                        html += '<img src="' + photoUrl + '" class="d-block w-100 img-thumbnail" alt="Foto Penyelesaian">';
+                        html += '</div>';
                     });
-                    html += '</div>';
+                    
+                    html += '</div>'; // end carousel-inner
+                    
+                    // Tampilkan kontrol jika ada lebih dari 1 foto
+                    if (response.Foto.length > 1) {
+                        html += '<button class="carousel-control-prev" type="button" data-bs-target="#penyelesaianPhotoCarousel" data-bs-slide="prev">';
+                        html += '<span class="carousel-control-prev-icon" aria-hidden="true"></span>';
+                        html += '<span class="visually-hidden">Previous</span>';
+                        html += '</button>';
+                        html += '<button class="carousel-control-next" type="button" data-bs-target="#penyelesaianPhotoCarousel" data-bs-slide="next">';
+                        html += '<span class="carousel-control-next-icon" aria-hidden="true"></span>';
+                        html += '<span class="visually-hidden">Next</span>';
+                        html += '</button>';
+                    }
+                    
+                    html += '</div>'; // end carousel
                 } else {
-                    html += '<p class="text-muted mt-1">Tidak ada foto penyelesaian yang diunggah.</p>';
+                    html += '<p class="text-muted">Tidak ada foto penyelesaian.</p>';
                 }
+                
+                html += '</div>'; // end div.mb-3 for photos
+                
+                // Bagian Deskripsi
+                if (response.deskripsi_penyelesaian) {
+                    html += '<div class="mb-3">';
+                    html += '<h6 class="fw-bold">Deskripsi Penyelesaian:</h6>';
+                    html += '<p>' + response.deskripsi_penyelesaian + '</p>';
+                    html += '</div>';
+                }
+                
                 modalBody.html(html);
+                
+                // Inisialisasi carousel secara manual jika diperlukan
+                if (response.Foto && response.Foto.length > 0) {
+                    new bootstrap.Carousel(document.getElementById('penyelesaianPhotoCarousel'));
+                }
             } else {
-                modalBody.html('<div class="alert alert-warning mb-0">' + (response.message || 'Tidak ada data penyelesaian untuk laporan ini.') + '</div>');
+                modalBody.html('<div class="alert alert-danger mb-0">Data penyelesaian tidak ditemukan.</div>');
             }
         }).fail(function() {
             modalBody.html('<div class="alert alert-danger mb-0">Gagal mengambil data penyelesaian. Silakan coba lagi.</div>');

@@ -864,3 +864,46 @@ tr.shown {
         width: 140px;
     }
 }
+
+/* Carousel di modal penyelesaian */
+#penyelesaianPhotoCarousel {
+    max-height: 500px;
+    margin: 0 auto;
+    background-color: rgba(0, 0, 0, 0.05);
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+#penyelesaianPhotoCarousel .carousel-item {
+    text-align: center;
+}
+
+#penyelesaianPhotoCarousel img {
+    max-height: 500px;
+    width: auto;
+    max-width: 100%;
+    margin: 0 auto;
+    object-fit: contain;
+}
+
+#penyelesaianPhotoCarousel .carousel-control-prev,
+#penyelesaianPhotoCarousel .carousel-control-next {
+    background-color: rgba(0, 0, 0, 0.2);
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0 10px;
+}
+
+/* Responsif untuk mobile */
+@media (max-width: 767.98px) {
+    #penyelesaianPhotoCarousel {
+        max-height: 300px;
+    }
+    
+    #penyelesaianPhotoCarousel img {
+        max-height: 300px;
+    }
+}
