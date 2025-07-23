@@ -160,70 +160,56 @@ class laporanController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
-            // Cari laporan berdasarkan ID
             $laporan = laporan::findOrFail($id);
             
-            // Hapus file foto laporan jika ada
-            $fotoFiles = json_decode($laporan->Foto, true);
-            if (is_array($fotoFiles)) {
-                foreach ($fotoFiles as $file) {
-                    if ($file && file_exists(public_path('images/' . $file))) {
-                        unlink(public_path('images/' . $file));
+            // Hapus file foto jika ada
+            if (!empty($laporan->Foto) && is_array($laporan->Foto)) {
+                foreach ($laporan->Foto as $foto) {
+                    $filePath = public_path('images/' . $foto);
+                    if (file_exists($filePath)) {
+                        unlink($filePath);
                     }
                 }
             }
             
-            // Cek dan hapus penyelesaian terkait jika ada
+            // Hapus penyelesaian terkait jika ada
             if ($laporan->penyelesaian) {
-                // Hapus foto penyelesaian
-                $fotoPenyelesaian = json_decode($laporan->penyelesaian->Foto, true);
-                 if (is_array($fotoPenyelesaian)) {
-                    foreach ($fotoPenyelesaian as $file) {
-                        if ($file && file_exists(public_path('images/' . $file))) {
-                            unlink(public_path('images/' . $file));
+                // Hapus file foto penyelesaian jika ada
+                if (!empty($laporan->penyelesaian->Foto) && is_array($laporan->penyelesaian->Foto)) {
+                    foreach ($laporan->penyelesaian->Foto as $foto) {
+                        $filePath = public_path('images/' . $foto);
+                        if (file_exists($filePath)) {
+                            unlink($filePath);
                         }
                     }
                 }
-                $laporan->penyelesaian->delete(); // Soft delete penyelesaian
+                
+                $laporan->penyelesaian->delete();
             }
             
             // Hapus laporan
-            $laporan->delete(); // Soft delete laporan
-
-            // Return JSON response untuk AJAX request
+            $laporan->delete();
+            
+            $referer = $request->input('ref', 'dashboard');
+            $message = 'Laporan berhasil dihapus.';
+            
             if ($request->ajax()) {
                 return response()->json([
                     'success' => true,
-                    'message' => 'Laporan berhasil dihapus'
+                    'message' => $message
                 ]);
             }
-
-            // Redirect dengan pesan sukses untuk non-AJAX request
-            $message = 'Laporan berhasil dihapus';
-            if ($request->has('ref') && $request->ref === 'sejarah') {
-                return redirect()->route('sejarah')->with('success', $message);
-            }
             
-            return redirect()->route('dashboard')->with('success', $message);
-
+            return redirect()->route($referer)->with('success', $message);
         } catch (\Exception $e) {
-            \Log::error('Error deleting laporan: ' . $e->getMessage());
-            
-            // Return JSON response untuk AJAX request
             if ($request->ajax()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Terjadi kesalahan saat menghapus laporan'
+                    'message' => 'Terjadi kesalahan: ' . $e->getMessage()
                 ], 500);
             }
-
-            // Redirect dengan pesan error untuk non-AJAX request
-            $message = 'Terjadi kesalahan saat menghapus laporan. Silakan coba lagi.';
-            if ($request->has('ref') && $request->ref === 'sejarah') {
-                return redirect()->route('sejarah')->with('error', $message);
-            }
             
-            return redirect()->route('dashboard')->with('error', $message);
+            return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }
 

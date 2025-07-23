@@ -130,21 +130,31 @@ $(document).ready(function() {
                     orderable: false, 
                     searchable: false,
                     render: function(data, type, row, meta) {
-                        let editBtn = `<a href="/edit${row.id}" class="btn btn-sm btn-warning me-1" title="Edit">
-                            <i class="fas fa-edit"></i>
+                        let editUrl = `/edit${row.id}`;
+                        let deleteUrl = `/laporan/${row.id}/delete`;
+                        
+                        let editBtn = `<a href="${editUrl}" class="btn btn-sm btn-warning me-1 action-btn" title="Edit">
+                            <i class="fas fa-edit"></i> Edit
                         </a>`;
                         
                         let deleteBtn = `<button type="button" 
-                            class="btn btn-sm btn-danger delete-btn"
+                            class="btn btn-sm btn-danger delete-btn action-btn"
                             data-id="${row.id}"
-                            data-delete-url="/laporan/${row.id}/delete"
+                            data-delete-url="${deleteUrl}"
                             data-return-url="${window.location.pathname}"
                             title="Hapus">
-                            <i class="fas fa-trash"></i>
+                            <i class="fas fa-trash-alt"></i> Hapus
                         </button>`;
                         
-                        return editBtn + deleteBtn;
+                        return `<div class="d-flex action-btn-container">${editBtn}${deleteBtn}</div>`;
                     }
+                }
+            ],
+            columnDefs: [
+                {
+                    targets: -1, // Kolom terakhir (Aksi)
+                    className: 'dt-center',
+                    width: '150px'
                 }
             ],
             order: [[1, 'desc']],

@@ -179,7 +179,38 @@ $(document).ready(function() {
                 {data: 'tenggat_waktu', name: 'tenggat_waktu'},
                 {data: 'status', name: 'status'},
                 {data: 'penyelesaian', name: 'penyelesaian', orderable: false, searchable: false},
-                {data: 'aksi', name: 'aksi', orderable: false, searchable: false}
+                {
+                    data: 'aksi', 
+                    name: 'aksi', 
+                    orderable: false, 
+                    searchable: false,
+                    render: function(data, type, row, meta) {
+                        let editUrl = `/edit${row.id}`;
+                        let deleteUrl = `/laporan/${row.id}/delete`;
+                        
+                        let editBtn = `<a href="${editUrl}" class="btn btn-sm btn-warning me-1 action-btn" title="Edit">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>`;
+                        
+                        let deleteBtn = `<button type="button" 
+                            class="btn btn-sm btn-danger delete-btn action-btn"
+                            data-id="${row.id}"
+                            data-delete-url="${deleteUrl}"
+                            data-return-url="${window.location.pathname}"
+                            title="Hapus">
+                            <i class="fas fa-trash-alt"></i> Hapus
+                        </button>`;
+                        
+                        return `<div class="d-flex action-btn-container">${editBtn}${deleteBtn}</div>`;
+                    }
+                }
+            ],
+            columnDefs: [
+                {
+                    targets: -1, // Kolom terakhir (Aksi)
+                    className: 'dt-center',
+                    width: '150px'
+                }
             ],
             order: [[1, 'desc']],
             language: {
