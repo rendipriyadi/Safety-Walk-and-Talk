@@ -4,19 +4,12 @@ document.addEventListener('DOMContentLoaded', function() {
     const toggleFilterBtn = document.querySelector('.toggle-filter');
     const filterBody = document.querySelector('.filter-body');
     if (toggleFilterBtn && filterPanel && filterBody) {
-        // Default: tampil (expanded) di desktop, tertutup di mobile
+        // Default: selalu tertutup (collapsed) pada semua ukuran layar
         function setInitialState() {
-            if (window.innerWidth < 768) {
-                filterPanel.classList.add('collapsed');
-                toggleFilterBtn.querySelector('i').classList.remove('fa-chevron-up');
-                toggleFilterBtn.querySelector('i').classList.add('fa-chevron-down');
-                $(filterBody).hide();
-            } else {
-                filterPanel.classList.remove('collapsed');
-                toggleFilterBtn.querySelector('i').classList.remove('fa-chevron-down');
-                toggleFilterBtn.querySelector('i').classList.add('fa-chevron-up');
-                $(filterBody).show();
-            }
+            filterPanel.classList.add('collapsed');
+            toggleFilterBtn.querySelector('i').classList.remove('fa-chevron-up');
+            toggleFilterBtn.querySelector('i').classList.add('fa-chevron-down');
+            $(filterBody).hide();
         }
         setInitialState();
         window.addEventListener('resize', setInitialState);

@@ -1,4 +1,4 @@
-<div class="filter-panel card mb-4 position-relative">
+<div class="filter-panel card mb-4 position-relative collapsed">
     <button type="button" class="btn-close position-absolute end-0 top-0 m-3" aria-label="Close" id="closeFilterPanelBtn" style="z-index:10; display:none;"></button>
     <div class="card-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0">
