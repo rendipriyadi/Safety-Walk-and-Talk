@@ -26,9 +26,16 @@
                     <label class="form-label">Departemen</label>
                     <select class="form-select filter-control" id="departemen" name="departemen">
                         <option value="">Semua Departemen</option>
-                        @foreach($departemens as $dept)
-                            <option value="{{ $dept->id }}">{{ $dept->departemen }}</option>
-                        @endforeach
+                        <optgroup label="Gabungan">
+                            @foreach($departemens->where('is_group', true) as $dept)
+                                <option value="{{ $dept->id }}">{{ $dept->departemen }}</option>
+                            @endforeach
+                        </optgroup>
+                        <optgroup label="Individual">
+                            @foreach($departemens->where('is_group', false) as $dept)
+                                <option value="{{ $dept->id }}">{{ $dept->departemen }}</option>
+                            @endforeach
+                        </optgroup>
                     </select>
                 </div>
 

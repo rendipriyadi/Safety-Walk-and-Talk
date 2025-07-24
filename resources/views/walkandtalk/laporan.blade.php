@@ -30,9 +30,16 @@
                 <label for="departemen" class="form-label">Departemen:</label>
                 <select class="form-select @error('departemen_supervisor_id') is-invalid @enderror" id="departemen" name="departemen_supervisor_id" required>
                     <option value="">Pilih Departemen</option>
-                    @foreach($departemens as $dept)
-                        <option value="{{ $dept->id }}" {{ old('departemen_supervisor_id') == $dept->id ? 'selected' : '' }}>{{ $dept->departemen }}</option>
-                    @endforeach
+                    <optgroup label="Gabungan">
+                        @foreach($departemens->where('is_group', true) as $dept)
+                            <option value="{{ $dept->id }}" {{ old('departemen_supervisor_id') == $dept->id ? 'selected' : '' }}>{{ $dept->departemen }}</option>
+                        @endforeach
+                    </optgroup>
+                    <optgroup label="Individual">
+                        @foreach($departemens->where('is_group', false) as $dept)
+                            <option value="{{ $dept->id }}" {{ old('departemen_supervisor_id') == $dept->id ? 'selected' : '' }}>{{ $dept->departemen }}</option>
+                        @endforeach
+                    </optgroup>
                 </select>
                 @error('departemen_supervisor_id')
                     <div class="invalid-feedback">{{ $message }}</div>

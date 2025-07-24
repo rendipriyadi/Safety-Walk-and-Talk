@@ -907,3 +907,33 @@ tr.shown {
         max-height: 300px;
     }
 }
+
+/* Styling untuk dropdown dengan optgroup */
+optgroup {
+    font-weight: bold;
+    font-style: normal;
+    color: var(--siemens-blue);
+    background-color: var(--siemens-light);
+    padding: 5px;
+}
+
+optgroup option {
+    font-weight: normal;
+    padding-left: 15px;
+    color: #333;
+    background-color: #fff;
+}
+
+/* Perbaikan untuk tampilan mobile */
+@media (max-width: 767.98px) {
+    select.form-select {
+        font-size: 0.9rem;
+        /* Ukuran font lebih kecil untuk mobile */
+    }
+    
+    select.form-select option, 
+    select.form-select optgroup {
+        font-size: 0.9rem;
+        /* Ukuran font lebih kecil untuk mobile */
+    }
+}
