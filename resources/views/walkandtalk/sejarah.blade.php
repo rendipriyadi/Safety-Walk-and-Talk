@@ -6,7 +6,7 @@
 <div class="container-fluid px-4">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <h1 class="mt-4">Sejarah Laporan</h1>
-        <a href="{{ route('sejarah.download') }}" class="btn btn-primary">
+        <a href="#" class="btn btn-primary download-btn">
             <i class="fas fa-download me-2"></i>Download Laporan
         </a>
     </div>
@@ -77,6 +77,24 @@
             </div>
         </div>
     </div>
+</div>
+
+<!-- Modal untuk Deskripsi Masalah Lengkap -->
+<div class="modal fade description-modal" id="descriptionModal" tabindex="-1" aria-labelledby="descriptionModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="descriptionModalLabel">Detail Deskripsi Masalah</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="descriptionModalBody">
+        <!-- Content will be loaded dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+      </div>
+    </div>
+  </div>
 </div>
 
 @if ($errors->any())
@@ -175,7 +193,29 @@ $(document).ready(function() {
                 {data: 'foto', name: 'foto', orderable: false, searchable: false},
                 {data: 'departemen', name: 'departemenSupervisor.departemen'},
                 {data: 'kategori_masalah', name: 'kategori_masalah'},
-                {data: 'deskripsi_masalah', name: 'deskripsi_masalah'},
+                {
+                    data: 'deskripsi_masalah', 
+                    name: 'deskripsi_masalah',
+                    render: function(data, type, row) {
+                        if (type === 'display') {
+                            if (data.length > 50) {
+                                // Untuk tampilan, potong teks dan tambahkan tombol lihat detail
+                                var shortText = data.substr(0, 50) + '...';
+                                return '<div class="description-cell">' +
+                                       '<span class="text-truncate-custom custom-tooltip">' + 
+                                       shortText +
+                                       '<span class="tooltip-text">' + data + '</span>' +
+                                       '</span>' +
+                                       '<a href="#" class="d-block mt-1 small view-description" data-description="' + 
+                                       data.replace(/"/g, '&quot;') + '">Lihat Detail</a>' +
+                                       '</div>';
+                            } else {
+                                return data;
+                            }
+                        }
+                        return data; // Untuk sorting/filtering, gunakan teks asli
+                    }
+                },
                 {data: 'tenggat_waktu', name: 'tenggat_waktu'},
                 {data: 'status', name: 'status'},
                 {data: 'penyelesaian', name: 'penyelesaian', orderable: false, searchable: false},
@@ -210,6 +250,11 @@ $(document).ready(function() {
                     targets: -1, // Kolom terakhir (Aksi)
                     className: 'dt-center',
                     width: '150px'
+                },
+                {
+                    targets: 5, // Kolom deskripsi masalah (index 5)
+                    className: 'description-column',
+                    width: '200px'
                 }
             ],
             order: [[1, 'desc']],
@@ -339,6 +384,38 @@ $(document).ready(function() {
         }).fail(function() {
             modalBody.html('<div class="alert alert-danger mb-0">Gagal mengambil data penyelesaian. Silakan coba lagi.</div>');
         });
+    });
+    
+    // 3. Modal untuk melihat deskripsi lengkap
+    $(document).on('click', '.view-description', function(e) {
+        e.preventDefault();
+        var description = $(this).data('description');
+        $('#descriptionModalBody').text(description);
+        var descriptionModal = new bootstrap.Modal(document.getElementById('descriptionModal'));
+        descriptionModal.show();
+    });
+
+    // Function to handle download with active filters
+    function downloadWithFilters() {
+        // Get all current filters
+        const filters = {};
+        if ($('#start_date').val()) filters.start_date = $('#start_date').val();
+        if ($('#end_date').val()) filters.end_date = $('#end_date').val();
+        if ($('#departemen').val()) filters.departemen = $('#departemen').val();
+        if ($('#kategori').val()) filters.kategori = $('#kategori').val();
+        if ($('#tenggat_bulan').val()) filters.tenggat_bulan = $('#tenggat_bulan').val();
+        
+        // Create query parameters
+        const params = new URLSearchParams(filters);
+        
+        // Redirect to download URL with parameters
+        window.location.href = "{{ route('sejarah.download') }}?" + params.toString();
+    }
+
+    // Tambahkan event listener untuk tombol download
+    $('.download-btn').on('click', function(e) {
+        e.preventDefault();
+        downloadWithFilters();
     });
 });
 </script>

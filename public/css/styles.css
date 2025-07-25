@@ -937,3 +937,92 @@ optgroup option {
         /* Ukuran font lebih kecil untuk mobile */
     }
 }
+
+/* Solusi untuk teks panjang di tabel */
+.text-truncate-custom {
+    max-width: 200px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: inline-block;
+}
+
+.description-cell {
+    max-width: 200px;
+    position: relative;
+}
+
+@media (max-width: 768px) {
+    .text-truncate-custom {
+        max-width: 150px;
+    }
+    
+    .description-cell {
+        max-width: 150px;
+    }
+}
+
+/* Styling untuk tooltip */
+.custom-tooltip {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+}
+
+.custom-tooltip .tooltip-text {
+    visibility: hidden;
+    width: 300px;
+    background-color: #333;
+    color: #fff;
+    text-align: left;
+    border-radius: 6px;
+    padding: 10px;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    white-space: normal;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.custom-tooltip .tooltip-text::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #333 transparent transparent transparent;
+}
+
+.custom-tooltip:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* Modal untuk deskripsi lengkap */
+.description-modal .modal-body {
+    max-height: 400px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Responsive adjustments for description text */
+@media (max-width: 767.98px) {
+    .custom-tooltip .tooltip-text {
+        width: 250px;
+        font-size: 12px;
+    }
+    
+    .description-modal .modal-body {
+        font-size: 13px;
+    }
+}

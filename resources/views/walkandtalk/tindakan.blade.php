@@ -5,6 +5,48 @@
 @section('content')
 <div class="container-fluid px-4">
     <h1 class="mt-4">Penyelesaian Laporan</h1>
+    
+    <!-- Tambahkan card untuk menampilkan detail masalah -->
+    <div class="card mb-4">
+        <div class="card-header bg-secondary text-white">
+            <h5 class="mb-0">Detail Masalah</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <p class="fw-bold mb-1">Departemen:</p>
+                    <p>{{ $laporan->departemenSupervisor->departemen }}</p>
+                </div>
+                <div class="col-md-4">
+                    <p class="fw-bold mb-1">Kategori:</p>
+                    <p>{{ $laporan->kategori_masalah }}</p>
+                </div>
+                <div class="col-md-4">
+                    <p class="fw-bold mb-1">Tanggal Laporan:</p>
+                    <p>{{ $laporan->created_at->format('d/m/Y') }}</p>
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-12">
+                    <p class="fw-bold mb-1">Deskripsi Masalah:</p>
+                    <div class="p-3 bg-light rounded" style="white-space: pre-wrap;">{{ $laporan->deskripsi_masalah }}</div>
+                </div>
+            </div>
+            @if(!empty($laporan->Foto) && is_array($laporan->Foto))
+            <div class="row mt-3">
+                <div class="col-12">
+                    <p class="fw-bold mb-1">Foto Masalah:</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach($laporan->Foto as $foto)
+                            <img src="{{ asset('images/' . $foto) }}" alt="Foto Masalah" class="img-thumbnail" style="max-width: 150px; height: auto;">
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+            @endif
+        </div>
+    </div>
+    
     <div class="card p-4">
         <form action="{{ route('laporan.storeTindakan', $laporan->id) }}" method="POST" enctype="multipart/form-data">
             @csrf
@@ -24,11 +66,15 @@
                 <div id="foto-preview-container" class="mt-2 d-flex flex-wrap gap-2"></div>
                 <button type="button" class="btn btn-secondary mt-2" id="openCameraBtn">Ambil Foto</button>
                 <div id="cameraContainer" style="display:none; margin-top:10px;">
-                    <video id="video" autoplay playsinline style="width:100%; max-width:350px; border:1px solid #ccc; border-radius:8px;"></video>
+                    <video id="video" width="100%" autoplay style="border-radius:8px;"></video>
                     <canvas id="canvas" style="display:none;"></canvas>
-                    <div class="mt-2">
-                        <button type="button" class="btn btn-success" id="captureBtn">Gunakan Foto</button>
-                        <button type="button" class="btn btn-danger" id="closeCameraBtn">Tutup Kamera</button>
+                    <div class="mt-2 d-flex gap-2">
+                        <button type="button" class="btn btn-success" id="captureBtn">
+                            <i class="fas fa-camera me-1"></i>Gunakan Foto
+                        </button>
+                        <button type="button" class="btn btn-secondary" id="closeCameraBtn">
+                            <i class="fas fa-times me-1"></i>Tutup Kamera
+                        </button>
                     </div>
                 </div>
             </div>

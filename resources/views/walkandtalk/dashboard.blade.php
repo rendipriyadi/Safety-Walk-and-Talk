@@ -77,6 +77,24 @@
     </div>
   </div>
 </div>
+
+<!-- Modal untuk Deskripsi Masalah Lengkap -->
+<div class="modal fade description-modal" id="descriptionModal" tabindex="-1" aria-labelledby="descriptionModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="descriptionModalLabel">Detail Deskripsi Masalah</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body" id="descriptionModalBody">
+        <!-- Content will be loaded dynamically -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+      </div>
+    </div>
+  </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -120,7 +138,29 @@ $(document).ready(function() {
                 {data: 'foto', name: 'foto', orderable: false, searchable: false},
                 {data: 'departemen', name: 'departemenSupervisor.departemen'},
                 {data: 'kategori_masalah', name: 'kategori_masalah', orderable: false},
-                {data: 'deskripsi_masalah', name: 'deskripsi_masalah'},
+                {
+                    data: 'deskripsi_masalah', 
+                    name: 'deskripsi_masalah',
+                    render: function(data, type, row) {
+                        if (type === 'display') {
+                            if (data.length > 50) {
+                                // Untuk tampilan, potong teks dan tambahkan tombol lihat detail
+                                var shortText = data.substr(0, 50) + '...';
+                                return '<div class="description-cell">' +
+                                       '<span class="text-truncate-custom custom-tooltip">' + 
+                                       shortText +
+                                       '<span class="tooltip-text">' + data + '</span>' +
+                                       '</span>' +
+                                       '<a href="#" class="d-block mt-1 small view-description" data-description="' + 
+                                       data.replace(/"/g, '&quot;') + '">Lihat Detail</a>' +
+                                       '</div>';
+                            } else {
+                                return data;
+                            }
+                        }
+                        return data; // Untuk sorting/filtering, gunakan teks asli
+                    }
+                },
                 {data: 'tenggat_waktu', name: 'tenggat_waktu'},
                 {data: 'status', name: 'status'},
                 {data: 'penyelesaian', name: 'penyelesaian', orderable: false, searchable: false},
@@ -155,6 +195,11 @@ $(document).ready(function() {
                     targets: -1, // Kolom terakhir (Aksi)
                     className: 'dt-center',
                     width: '150px'
+                },
+                {
+                    targets: 5, // Kolom deskripsi masalah (index 5)
+                    className: 'description-column',
+                    width: '200px'
                 }
             ],
             order: [[1, 'desc']],
@@ -207,6 +252,15 @@ $(document).ready(function() {
         }
         // Tampilkan/sembunyikan tombol navigasi carousel
         $('#photoCarousel .carousel-control-prev, #photoCarousel .carousel-control-next').toggle(photos && photos.length > 1);
+    });
+    
+    // Event handler untuk melihat deskripsi lengkap
+    $(document).on('click', '.view-description', function(e) {
+        e.preventDefault();
+        var description = $(this).data('description');
+        $('#descriptionModalBody').text(description);
+        var descriptionModal = new bootstrap.Modal(document.getElementById('descriptionModal'));
+        descriptionModal.show();
     });
 
     refreshTable(); // Panggil untuk memuat tabel pertama kali

@@ -34,6 +34,7 @@
             border: 1px solid #ddd;
             padding: 8px;
             text-align: left;
+            vertical-align: top;
         }
         th {
             background-color: #f4f4f4;
@@ -57,9 +58,30 @@
             font-size: 10px;
         }
         .foto-masalah {
-            max-width: 200px;
+            max-width: 90px; /* Foto lebih kecil agar muat lebih banyak */
             height: auto;
-            margin: 5px 0;
+            margin: 2px; /* Margin lebih kecil untuk efisiensi ruang */
+        }
+        .no-image {
+            font-style: italic;
+            color: #666;
+        }
+        .foto-container {
+            display: flex;
+            flex-wrap: wrap;
+            border-top: 1px dashed #ccc;
+            margin-top: 8px;
+            padding-top: 5px;
+        }
+        /* Memperbaiki tampilan untuk deskripsi panjang */
+        .deskripsi-cell {
+            font-size: 11px;
+            line-height: 1.4;
+        }
+        .deskripsi-text {
+            display: block;
+            margin-bottom: 8px; /* Jarak antara teks dan foto */
+            word-wrap: break-word;
         }
     </style>
 </head>
@@ -73,13 +95,13 @@
     <table>
         <thead>
             <tr>
-                <th width="4%">No</th>
-                <th width="8%">Tanggal Laporan</th>
-                <th width="8%">Tanggal Selesai</th>
+                <th width="3%">No</th>
+                <th width="7%">Tanggal Laporan</th>
+                <th width="7%">Tanggal Selesai</th>
                 <th width="15%">Departemen</th>
-                <th width="15%">Kategori</th>
-                <th width="25%">Masalah</th>
-                <th width="25%">Penyelesaian</th>
+                <th width="13%">Kategori</th>
+                <th width="27%">Masalah</th>
+                <th width="27%">Penyelesaian</th>
             </tr>
         </thead>
         <tbody>
@@ -98,18 +120,32 @@
                     <small>{{ $item->departemenSupervisor->supervisor }}</small>
                 </td>
                 <td>{{ $item->kategori_masalah }}</td>
-                <td>
-                    {{ $item->deskripsi_masalah }}
-                    @if($item->Foto)
-                        <br><img src="{{ public_path('images/'.$item->Foto) }}" class="foto-masalah">
+                <td class="deskripsi-cell">
+                    <span class="deskripsi-text">{{ $item->deskripsi_masalah }}</span>
+                    @if(!empty($item->validPhotos))
+                        <div class="foto-container">
+                            @foreach($item->validPhotos as $foto)
+                                <img src="{{ public_path('images/' . $foto) }}" class="foto-masalah">
+                            @endforeach
+                        </div>
+                    @else
+                        <div class="no-image">Tidak ada foto</div>
                     @endif
                 </td>
-                <td>
+                <td class="deskripsi-cell">
                     @if($item->penyelesaian)
-                        {{ $item->penyelesaian->deskripsi_penyelesaian }}
-                        @if($item->penyelesaian->Foto)
-                            <br><img src="{{ public_path('images/'.$item->penyelesaian->Foto) }}" class="foto-masalah">
+                        <span class="deskripsi-text">{{ $item->penyelesaian->deskripsi_penyelesaian }}</span>
+                        @if($item->penyelesaian && !empty($item->penyelesaian->validPhotos))
+                            <div class="foto-container">
+                                @foreach($item->penyelesaian->validPhotos as $foto)
+                                    <img src="{{ public_path('images/' . $foto) }}" class="foto-masalah">
+                                @endforeach
+                            </div>
+                        @else
+                            <div class="no-image">Tidak ada foto</div>
                         @endif
+                    @else
+                        -
                     @endif
                 </td>
             </tr>

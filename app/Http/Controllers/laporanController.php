@@ -447,27 +447,118 @@ class laporanController extends Controller
     public function downloadSejarah(Request $request)
     {
         try {
-            // Ambil data laporan yang selesai
-            $laporan = laporan::with(['departemenSupervisor', 'penyelesaian'])
-                ->where('status', 'Selesai')
-                ->orderBy('created_at', 'desc')
-                ->get();
-
-            // Format periode untuk judul
-            $periode = Carbon::now()->format('F Y');
-
-            // Generate PDF
-            $pdf = PDF::loadView('walkandtalk.pdf.laporan-selesai', [
-                'laporan' => $laporan,
-                'periode' => $periode
+            // Buat query dasar
+            $query = laporan::with(['departemenSupervisor', 'penyelesaian'])
+                      ->where('status', 'Selesai');
+        
+            // Terapkan filter jika ada
+            if ($request->filled('start_date') && $request->filled('end_date')) {
+                $query->whereBetween('created_at', [
+                    $request->start_date . ' 00:00:00',
+                    $request->end_date . ' 23:59:59'
+                ]);
+            }
+        
+            if ($request->filled('departemen')) {
+                $query->where('departemen_supervisor_id', $request->departemen);
+            }
+        
+            if ($request->filled('kategori')) {
+                $query->where('kategori_masalah', $request->kategori);
+            }
+        
+            if ($request->filled('tenggat_bulan')) {
+                $query->whereMonth('tenggat_waktu', $request->tenggat_bulan);
+            }
+        
+            // Ambil data laporan
+            $laporan = $query->orderBy('created_at', 'desc')->get();
+        
+            // Jika tidak ada data, tampilkan pesan
+            if ($laporan->isEmpty()) {
+                return redirect()->back()->with('error', 'Tidak ada data laporan selesai yang sesuai dengan filter.');
+            }
+        
+            // Proses foto laporan - pastikan semua path valid
+            foreach ($laporan as $item) {
+                // Proses foto laporan
+                $validPhotos = [];
+                if ($item->Foto && is_array($item->Foto)) {
+                    foreach ($item->Foto as $index => $foto) {
+                        $photoPath = public_path('images/' . $foto);
+                        if (file_exists($photoPath)) {
+                            $validPhotos[] = $foto;
+                        }
+                    }
+                }
+                $item->validPhotos = $validPhotos;
+                
+                // Proses foto penyelesaian
+                $validSolutionPhotos = [];
+                if ($item->penyelesaian && $item->penyelesaian->Foto && is_array($item->penyelesaian->Foto)) {
+                    foreach ($item->penyelesaian->Foto as $foto) {
+                        $photoPath = public_path('images/' . $foto);
+                        if (file_exists($photoPath)) {
+                            $validSolutionPhotos[] = $foto;
+                        }
+                    }
+                }
+                if ($item->penyelesaian) {
+                    $item->penyelesaian->validPhotos = $validSolutionPhotos;
+                }
+            }
+            
+            // Tentukan periode untuk nama file
+            if ($request->filled('start_date') && $request->filled('end_date')) {
+                $startFormatted = Carbon::parse($request->start_date)->format('d-m-Y');
+                $endFormatted = Carbon::parse($request->end_date)->format('d-m-Y');
+                // Gunakan 's/d' untuk tampilan di dalam PDF
+                $periode = $startFormatted . ' s/d ' . $endFormatted;
+                // Gunakan '_sd_' untuk nama file (hindari karakter ilegal)
+                $periodeFileName = $startFormatted . '_sd_' . $endFormatted;
+            } else {
+                $periode = Carbon::now()->format('d-m-Y');
+                $periodeFileName = $periode;
+            }
+        
+            // Deteksi jika request berasal dari perangkat mobile
+            $userAgent = $request->header('User-Agent');
+            $isMobile = preg_match('/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino/i', $userAgent) || preg_match('/1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i', substr($userAgent, 0, 4));
+        
+            // Pilih template berdasarkan device
+            $template = $isMobile ? 'walkandtalk.pdf.laporan-selesai-mobile' : 'walkandtalk.pdf.laporan-selesai';
+            
+            // Buat PDF dengan memastikan path disalve
+            $pdf = PDF::loadView($template, compact('laporan', 'periode'));
+            
+            // Set opsi PDF untuk memastikan gambar bisa ditampilkan
+            $pdf->setOptions([
+                'isRemoteEnabled' => true, 
+                'isHtml5ParserEnabled' => true,
+                'isPhpEnabled' => true,
+                'chroot' => public_path(),
+                'defaultFont' => 'sans-serif',
+                'dpi' => 120,
+                'debugCss' => false,
+                'enable_php' => true,
+                'enable_javascript' => true,
+                'images' => true,
             ]);
-
-            // Set paper dan orientasi
-            $pdf->setPaper('a4', 'landscape');
-
-            // Download PDF dengan nama yang dinamis
-            return $pdf->download('Laporan_Safety_Walk_and_Talk_'.$periode.'.pdf');
+        
+            if ($isMobile) {
+                $pdf->setPaper('a4', 'portrait');
+            } else {
+                $pdf->setPaper('a4', 'landscape');
+            }
+            
+            // Download file dengan nama yang sudah dimodifikasi
+            return $pdf->download('Laporan_Safety_Walk_and_Talk_' . $periodeFileName . '.pdf');
+        
         } catch (\Exception $e) {
+            // Log error untuk debugging
+            \Log::error('PDF Download Error: ' . $e->getMessage());
+            \Log::error($e->getTraceAsString());
+            
             return redirect()->back()->with('error', 'Terjadi kesalahan saat mengunduh laporan: ' . $e->getMessage());
         }
     }
