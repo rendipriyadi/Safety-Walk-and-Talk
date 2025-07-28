@@ -29,14 +29,15 @@
 </head>
 <body class="sb-nav-fixed">
     <!-- Navbar -->
-    <nav class="sb-topnav navbar navbar-expand navbar-dark" style="padding: 1rem;">
-        <a class="navbar-brand ps-3 d-flex align-items-center" href="{{ url('dashboard') }}" style="font-size: 1.5rem;">
-            <img src="{{ asset('images/logo.png') }}" alt="Siemens Logo" style="height:32px; margin-right:12px;">
-            Siemens Safety Walk and Talk
-        </a>
-        <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#" style="color: white;">
-            <i class="fas fa-bars"></i>
+    <nav class="sb-topnav navbar navbar-expand navbar-light" style="padding: 0.75rem; background-color: #009999;">
+        <!-- Mobile Sidebar Toggle -->
+        <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!" aria-label="Toggle Sidebar">
+            <i class="fas fa-bars" style="color: white; font-size: 1.2rem;"></i>
         </button>
+        <a class="navbar-brand ps-3 d-flex align-items-center" href="{{ url('dashboard') }}" style="font-size: 1.5rem; color: white;">
+            <img src="{{ asset('images/logo.png') }}" alt="Siemens Logo" style="height:38px; margin-right:12px; filter: brightness(0) invert(1);">
+            Safety Walk and Talk
+        </a>
     </nav>
 
     <!-- Sidebar and Main Content -->
@@ -46,20 +47,25 @@
             <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
                 <div class="sb-sidenav-menu">
                     <div class="nav flex-column">
-                        <div class="sb-sidenav-menu-heading">Menu</div>
-                        <a class="nav-link" href="{{ url('dashboard') }}">
-                            <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
-                            Dashboard
+                        <a class="nav-link py-3" href="{{ url('dashboard') }}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt fa-lg"></i></div>
+                            <span style="font-size: 1.1rem;">Dashboard</span>
                         </a>
-                        <a class="nav-link" href="{{ url('laporan') }}">
-                            <div class="sb-nav-link-icon"><i class="fas fa-file-alt"></i></div>
-                            Laporan
+                        <a class="nav-link py-3" href="{{ url('laporan') }}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-file-alt fa-lg"></i></div>
+                            <span style="font-size: 1.1rem;">Laporan</span>
                         </a>
-                        <a class="nav-link" href="{{ url('sejarah') }}">
-                            <div class="sb-nav-link-icon"><i class="fas fa-history"></i></div>
-                            Sejarah
+                        <a class="nav-link py-3" href="{{ url('sejarah') }}">
+                            <div class="sb-nav-link-icon"><i class="fas fa-history fa-lg"></i></div>
+                            <span style="font-size: 1.1rem;">Riwayat</span>
                         </a>
                     </div>
+                </div>
+                <!-- Mobile close button (visible only on small screens) -->
+                <div class="d-block d-md-none text-center mt-3 mb-2">
+                    <button class="btn btn-light btn-sm" id="sidebarClose">
+                        <i class="fas fa-times"></i> Tutup Menu
+                    </button>
                 </div>
             </nav>
         </div>

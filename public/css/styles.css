@@ -1026,3 +1026,40 @@ optgroup option {
         font-size: 13px;
     }
 }
+
+/* Mobile Sidebar Improvements */
+@media (max-width: 767.98px) {
+    .sb-nav-fixed .sb-topnav {
+        z-index: 1040;
+    }
+    
+    #layoutSidenav #layoutSidenav_nav {
+        transform: translateX(-225px);
+        transition: transform 0.3s ease;
+        z-index: 1030;
+    }
+    
+    #layoutSidenav #layoutSidenav_nav.sb-sidenav-toggled {
+        transform: translateX(0);
+    }
+    
+    #layoutSidenav #layoutSidenav_content {
+        margin-left: 0;
+        transition: margin 0.3s ease;
+    }
+    
+    body.sb-sidenav-toggled {
+        overflow: hidden;
+    }
+    
+    body.sb-sidenav-toggled::before {
+        content: "";
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1025;
+    }
+}

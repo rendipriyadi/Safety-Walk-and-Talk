@@ -1,11 +1,11 @@
 @extends('layouts.main')
 
-@section('title', 'Sejarah Laporan')
+@section('title', 'Riwayat Laporan')
 
 @section('content')
 <div class="container-fluid px-4">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-        <h1 class="mt-4">Sejarah Laporan</h1>
+        <h1 class="mt-4">Riwayat Laporan</h1>
         <a href="#" class="btn btn-primary download-btn">
             <i class="fas fa-download me-2"></i>Download Laporan
         </a>
