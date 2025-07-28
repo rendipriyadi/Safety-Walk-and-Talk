@@ -6,7 +6,7 @@
 <div class="container-fluid px-4">
     <h1 class="mt-4">Penyelesaian Laporan</h1>
     
-    <!-- Tambahkan card untuk menampilkan detail masalah -->
+    <!-- Tampilkan detail masalah (Bagian ini tidak diubah) -->
     <div class="card mb-4">
         <div class="card-header bg-secondary text-white">
             <h5 class="mb-0">Detail Masalah</h5>
@@ -58,7 +58,7 @@
                 @enderror
             </div>
             <div class="mb-3">
-                <label for="Foto" class="form-label">Foto Penyelesaian (Maks. 5 foto):</label>
+                <label for="Foto" class="form-label">Foto Penyelesaian:</label>
                 <input type="file" class="form-control @error('Foto.*') is-invalid @enderror" id="Foto" name="Foto[]" multiple>
                 @error('Foto.*')
                     <div class="invalid-feedback">{{ $message }}</div>
@@ -186,7 +186,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
 @push('scripts')
 <script>
-// Skrip kamera yang dimodifikasi untuk multi-foto
+// Skrip kamera yang dimodifikasi untuk multi-foto tanpa batasan
 document.addEventListener('DOMContentLoaded', function () {
     const fotoInput = document.getElementById('Foto');
     const previewContainer = document.getElementById('foto-preview-container');
@@ -199,7 +199,8 @@ document.addEventListener('DOMContentLoaded', function () {
     
     let fileStore = [];
     let stream = null;
-    const MAX_FILES = 5;
+    // Hapus batasan jumlah file
+    // const MAX_FILES = 5;
 
     if (!openCameraBtn) return;
 
@@ -210,10 +211,11 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     openCameraBtn.addEventListener('click', async function () {
-        if (fileStore.length >= MAX_FILES) {
-            alert(`Anda sudah mencapai batas maksimal ${MAX_FILES} foto.`);
-            return;
-        }
+        // Hapus pengecekan jumlah file maksimum
+        // if (fileStore.length >= MAX_FILES) {
+        //     alert(`Anda sudah mencapai batas maksimal ${MAX_FILES} foto.`);
+        //     return;
+        // }
         cameraContainer.style.display = 'block';
         openCameraBtn.style.display = 'none';
         try {
@@ -228,11 +230,12 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     captureBtn.addEventListener('click', function () {
-        if (fileStore.length >= MAX_FILES) {
-            alert(`Batas maksimal ${MAX_FILES} foto tercapai.`);
-            stopCamera();
-            return;
-        }
+        // Hapus pengecekan jumlah file maksimum
+        // if (fileStore.length >= MAX_FILES) {
+        //     alert(`Batas maksimal ${MAX_FILES} foto tercapai.`);
+        //     stopCamera();
+        //     return;
+        // }
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -241,21 +244,30 @@ document.addEventListener('DOMContentLoaded', function () {
             addFiles([newFile]);
         }, 'image/jpeg', 0.95);
         
-        if (fileStore.length + 1 >= MAX_FILES) stopCamera();
+        // Hapus kondisional untuk menutup kamera
+        // if (fileStore.length + 1 >= MAX_FILES) stopCamera();
     });
 
     closeCameraBtn.addEventListener('click', stopCamera);
 
     function addFiles(newFiles, isReplacement = false) {
         let combined = isReplacement ? newFiles : [...fileStore, ...newFiles];
-        if (combined.length > MAX_FILES) {
-            alert(`Anda hanya dapat mengunggah maksimal ${MAX_FILES} foto.`);
-            combined = combined.slice(0, MAX_FILES);
-        }
+        
+        // Hapus batasan jumlah file
+        // if (combined.length > MAX_FILES) {
+        //     alert(`Anda hanya dapat mengunggah maksimal ${MAX_FILES} foto.`);
+        //     combined = combined.slice(0, MAX_FILES);
+        // }
+        
         fileStore = combined;
         updateFileInput();
         renderPreviews();
-        openCameraBtn.style.display = fileStore.length < MAX_FILES ? 'inline-block' : 'none';
+        
+        // Tombol kamera selalu tampil
+        openCameraBtn.style.display = 'inline-block';
+        
+        // Hapus kondisional untuk menampilkan tombol kamera
+        // openCameraBtn.style.display = fileStore.length < MAX_FILES ? 'inline-block' : 'none';
     }
 
     function stopCamera() {
@@ -265,7 +277,12 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         video.srcObject = null;
         cameraContainer.style.display = 'none';
-        if (fileStore.length < MAX_FILES) openCameraBtn.style.display = 'inline-block';
+        
+        // Tombol kamera selalu tampil
+        openCameraBtn.style.display = 'inline-block';
+        
+        // Hapus kondisional untuk menampilkan tombol kamera
+        // if (fileStore.length < MAX_FILES) openCameraBtn.style.display = 'inline-block';
     }
 
     function renderPreviews() {
@@ -283,7 +300,12 @@ document.addEventListener('DOMContentLoaded', function () {
                     fileStore.splice(index, 1);
                     updateFileInput();
                     renderPreviews();
-                    if (fileStore.length < MAX_FILES) openCameraBtn.style.display = 'inline-block';
+                    
+                    // Tombol kamera selalu tampil
+                    openCameraBtn.style.display = 'inline-block';
+                    
+                    // Hapus kondisional untuk menampilkan tombol kamera
+                    // if (fileStore.length < MAX_FILES) openCameraBtn.style.display = 'inline-block';
                 };
                 previewContainer.appendChild(wrapper);
             }

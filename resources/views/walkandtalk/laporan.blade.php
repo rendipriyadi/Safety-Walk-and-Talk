@@ -9,7 +9,7 @@
         <form action="{{ route('laporan.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="mb-3">
-                <label for="Foto" class="form-label">Foto (Maks. 5 foto):</label>
+                <label for="Foto" class="form-label">Unggah Foto:</label>
                 <input type="file" class="form-control @error('Foto.*') is-invalid @enderror" id="Foto" name="Foto[]" accept="image/*" multiple>
                 @error('Foto.*')
                     <div class="invalid-feedback">{{ $message }}</div>
@@ -144,7 +144,6 @@ document.addEventListener('DOMContentLoaded', function() {
     // --- State ---
     let fileStore = []; // The single source of truth for all files
     let stream = null;
-    const MAX_FILES = 5;
 
     // --- File Input Handling ---
     fotoInput.addEventListener('change', function(event) {
@@ -157,10 +156,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // --- Camera Handling ---
     openCameraBtn.addEventListener('click', async function () {
-        if (fileStore.length >= MAX_FILES) {
-            alert(`Anda sudah mencapai batas maksimal ${MAX_FILES} foto.`);
-            return;
-        }
         cameraContainer.style.display = 'block';
         openCameraBtn.style.display = 'none';
         try {
@@ -178,12 +173,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     captureBtn.addEventListener('click', function () {
-        if (fileStore.length >= MAX_FILES) {
-            alert(`Batas maksimal ${MAX_FILES} foto tercapai.`);
-            stopCamera();
-            return;
-        }
-
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -192,11 +181,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const newFile = new File([blob], `camera-${Date.now()}.jpg`, { type: 'image/jpeg' });
             addFiles([newFile]); // Add camera photo to fileStore
         }, 'image/jpeg', 0.95);
-        
-        // Keep camera open for more photos if limit not reached
-        if (fileStore.length + 1 >= MAX_FILES) {
-            stopCamera();
-        }
     });
 
     closeCameraBtn.addEventListener('click', stopCamera);
@@ -205,22 +189,11 @@ document.addEventListener('DOMContentLoaded', function() {
     function addFiles(newFiles, isReplacement = false) {
         let combined = isReplacement ? newFiles : [...fileStore, ...newFiles];
 
-        if (combined.length > MAX_FILES) {
-            alert(`Anda hanya dapat mengunggah maksimal ${MAX_FILES} foto.`);
-            // Trim the excess files
-            combined = combined.slice(0, MAX_FILES);
-        }
-        
         fileStore = combined;
         updateFileInput();
         renderPreviews();
 
-        if (fileStore.length >= MAX_FILES) {
-            openCameraBtn.style.display = 'none';
-            stopCamera();
-        } else {
-            openCameraBtn.style.display = 'inline-block';
-        }
+        openCameraBtn.style.display = 'inline-block';
     }
 
     function stopCamera() {
@@ -230,9 +203,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         video.srcObject = null;
         cameraContainer.style.display = 'none';
-        if (fileStore.length < MAX_FILES) {
-            openCameraBtn.style.display = 'inline-block';
-        }
+        openCameraBtn.style.display = 'inline-block';
     }
 
     function renderPreviews() {
@@ -261,9 +232,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     fileStore.splice(index, 1);
                     updateFileInput();
                     renderPreviews();
-                     if (fileStore.length < MAX_FILES) {
-                        openCameraBtn.style.display = 'inline-block';
-                    }
+                    
+                    openCameraBtn.style.display = 'inline-block';
                 };
 
                 previewWrapper.appendChild(img);

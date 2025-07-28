@@ -11,7 +11,7 @@
             @method('PUT')
 
             <div class="mb-3">
-                <label for="Foto" class="form-label">Tambah Foto Baru (Total maks. 5 foto):</label>
+                <label for="Foto" class="form-label">Tambah Foto Baru:</label>
                 <input type="file" class="form-control @error('Foto.*') is-invalid @enderror" id="Foto" name="Foto[]" multiple>
                 @error('Foto.*')
                     <div class="invalid-feedback">{{ $message }}</div>
@@ -124,7 +124,6 @@ document.addEventListener('DOMContentLoaded', function() {
     let fileStore = []; // Store untuk file baru
     let existingPhotos = []; // Store untuk foto yang sudah ada
     let stream = null;
-    const MAX_FILES = 5;
     
     // Inisialisasi existing photos
     document.querySelectorAll('input[name="existing_photos[]"]').forEach(input => {
@@ -141,10 +140,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // --- Camera Handling ---
     openCameraBtn.addEventListener('click', async function () {
-        if (getTotalPhotos() >= MAX_FILES) {
-            alert(`Anda sudah mencapai batas maksimal ${MAX_FILES} foto.`);
-            return;
-        }
         cameraContainer.style.display = 'block';
         openCameraBtn.style.display = 'none';
         try {
@@ -162,12 +157,6 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     captureBtn.addEventListener('click', function () {
-        if (getTotalPhotos() >= MAX_FILES) {
-            alert(`Batas maksimal ${MAX_FILES} foto tercapai.`);
-            stopCamera();
-            return;
-        }
-
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -176,11 +165,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const newFile = new File([blob], `camera-${Date.now()}.jpg`, { type: 'image/jpeg' });
             addFiles([newFile]); // Add camera photo to fileStore
         }, 'image/jpeg', 0.95);
-        
-        // Keep camera open for more photos if limit not reached
-        if (getTotalPhotos() + 1 >= MAX_FILES) {
-            stopCamera();
-        }
     });
 
     closeCameraBtn.addEventListener('click', stopCamera);
@@ -193,22 +177,12 @@ document.addEventListener('DOMContentLoaded', function() {
     function addFiles(newFiles, isReplacement = false) {
         let combined = isReplacement ? newFiles : [...fileStore, ...newFiles];
 
-        if (combined.length + existingPhotos.length > MAX_FILES) {
-            alert(`Total foto tidak boleh lebih dari ${MAX_FILES}.`);
-            // Trim the excess files
-            combined = combined.slice(0, MAX_FILES - existingPhotos.length);
-        }
-        
         fileStore = combined;
         updateFileInput();
         renderPreviews();
-
-        if (getTotalPhotos() >= MAX_FILES) {
-            openCameraBtn.style.display = 'none';
-            stopCamera();
-        } else {
-            openCameraBtn.style.display = 'inline-block';
-        }
+        
+        // Tombol kamera selalu tampil
+        openCameraBtn.style.display = 'inline-block';
     }
 
     function stopCamera() {
@@ -218,9 +192,9 @@ document.addEventListener('DOMContentLoaded', function() {
         }
         video.srcObject = null;
         cameraContainer.style.display = 'none';
-        if (getTotalPhotos() < MAX_FILES) {
-            openCameraBtn.style.display = 'inline-block';
-        }
+        
+        // Tombol kamera selalu tampil
+        openCameraBtn.style.display = 'inline-block';
     }
 
     function renderPreviews() {
@@ -248,9 +222,9 @@ document.addEventListener('DOMContentLoaded', function() {
                     fileStore = fileStore.filter((_, i) => i !== index);
                     updateFileInput();
                     renderPreviews();
-                    if (getTotalPhotos() < MAX_FILES) {
-                        openCameraBtn.style.display = 'inline-block';
-                    }
+                    
+                    // Tombol kamera selalu tampil
+                    openCameraBtn.style.display = 'inline-block';
                 });
                 
                 imgContainer.appendChild(img);
@@ -292,10 +266,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 document.querySelector('form').appendChild(newDeletedPhotosInput);
             }
             
-            // Update tombol kamera
-            if (getTotalPhotos() < MAX_FILES) {
-                openCameraBtn.style.display = 'inline-block';
-            }
+            // Tombol kamera selalu tampil
+            openCameraBtn.style.display = 'inline-block';
         });
     });
 });

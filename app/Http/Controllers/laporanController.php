@@ -34,7 +34,7 @@ class laporanController extends Controller
             'Foto.*.image' => 'Semua file yang diunggah harus berupa gambar.',
             'Foto.*.mimes' => 'Format foto tidak valid. Gunakan: JPG, PNG, JPEG, GIF, SVG.',
             'Foto.*.max' => 'Ukuran setiap foto tidak boleh lebih dari 2MB.',
-            'Foto.max' => 'Anda hanya dapat mengunggah maksimal 5 foto.',
+            // Hapus pesan untuk batasan jumlah foto
             'departemen_supervisor_id.required' => 'Mohon pilih departemen.',
             'kategori_masalah.required' => 'Mohon pilih kategori masalah.',
             'deskripsi_masalah.required' => 'Mohon berikan deskripsi masalah.',
@@ -42,7 +42,7 @@ class laporanController extends Controller
         ];
 
         $request->validate([
-            'Foto' => 'nullable|array|max:5',
+            'Foto' => 'nullable|array', // Hapus max:5
             'Foto.*' => 'image|mimes:jpg,png,jpeg,gif,svg|max:2048',
             'departemen_supervisor_id' => 'required|exists:departemen_supervisors,id',
             'kategori_masalah' => 'required|string',
@@ -89,7 +89,7 @@ class laporanController extends Controller
             'Foto.*.image' => 'Semua file yang diunggah harus berupa gambar.',
             'Foto.*.mimes' => 'Format foto tidak valid. Gunakan: JPG, PNG, JPEG, GIF, SVG.',
             'Foto.*.max' => 'Ukuran setiap foto tidak boleh lebih dari 2MB.',
-            'Foto.max' => 'Jumlah total foto tidak boleh lebih dari 5.',
+            // Hapus pesan untuk batasan jumlah foto
             'departemen_supervisor_id.required' => 'Mohon pilih departemen untuk menentukan penanggung jawab masalah.',
             'departemen_supervisor_id.exists' => 'Departemen yang dipilih tidak valid. Silakan pilih dari daftar yang tersedia.',
             'kategori_masalah.required' => 'Mohon pilih kategori masalah untuk klasifikasi yang tepat.',
@@ -100,7 +100,7 @@ class laporanController extends Controller
         ];
 
         $request->validate([
-            'Foto' => 'nullable|array',
+            'Foto' => 'nullable|array', // Hapus max:5
             'Foto.*' => 'image|mimes:jpg,png,jpeg,gif,svg|max:2048',
             'departemen_supervisor_id' => 'required|exists:departemen_supervisors,id',
             'kategori_masalah' => 'required|string',
@@ -125,9 +125,10 @@ class laporanController extends Controller
 
         $allPhotos = array_merge($existingPhotos, $newlyUploadedPhotos);
         
-        if (count($allPhotos) > 5) {
-            return back()->withErrors(['Foto' => 'Jumlah total foto tidak boleh lebih dari 5.'])->withInput();
-        }
+        // Hapus validasi jumlah foto
+        // if (count($allPhotos) > 5) {
+        //     return back()->withErrors(['Foto' => 'Jumlah total foto tidak boleh lebih dari 5.'])->withInput();
+        // }
 
         // Hapus file foto lama yang tidak ada di `existing_photos`
         $oldPhotos = $laporan->Foto ?: []; // Model sudah cast ke array

@@ -58,9 +58,9 @@
             font-size: 10px;
         }
         .foto-masalah {
-            max-width: 90px; /* Foto lebih kecil agar muat lebih banyak */
+            max-width: 70px; /* Foto lebih kecil untuk mengakomodasi lebih banyak foto */
             height: auto;
-            margin: 2px; /* Margin lebih kecil untuk efisiensi ruang */
+            margin: 2px; /* Margin lebih kecil */
         }
         .no-image {
             font-style: italic;
@@ -82,6 +82,13 @@
             display: block;
             margin-bottom: 8px; /* Jarak antara teks dan foto */
             word-wrap: break-word;
+        }
+        /* Grid layout untuk banyak foto */
+        .foto-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, 70px);
+            gap: 2px;
+            margin-top: 5px;
         }
     </style>
 </head>
@@ -123,7 +130,7 @@
                 <td class="deskripsi-cell">
                     <span class="deskripsi-text">{{ $item->deskripsi_masalah }}</span>
                     @if(!empty($item->validPhotos))
-                        <div class="foto-container">
+                        <div class="foto-grid">
                             @foreach($item->validPhotos as $foto)
                                 <img src="{{ public_path('images/' . $foto) }}" class="foto-masalah">
                             @endforeach
@@ -136,7 +143,7 @@
                     @if($item->penyelesaian)
                         <span class="deskripsi-text">{{ $item->penyelesaian->deskripsi_penyelesaian }}</span>
                         @if($item->penyelesaian && !empty($item->penyelesaian->validPhotos))
-                            <div class="foto-container">
+                            <div class="foto-grid">
                                 @foreach($item->penyelesaian->validPhotos as $foto)
                                     <img src="{{ public_path('images/' . $foto) }}" class="foto-masalah">
                                 @endforeach
