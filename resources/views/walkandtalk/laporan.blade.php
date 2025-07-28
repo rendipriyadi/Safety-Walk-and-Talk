@@ -158,18 +158,28 @@ document.addEventListener('DOMContentLoaded', function() {
     openCameraBtn.addEventListener('click', async function () {
         cameraContainer.style.display = 'block';
         openCameraBtn.style.display = 'none';
+        
         try {
-            stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+            // Pertama coba gunakan kamera belakang
+            stream = await navigator.mediaDevices.getUserMedia({ 
+                video: { facingMode: "environment" } 
+            });
         } catch (e) {
             try {
-                stream = await navigator.mediaDevices.getUserMedia({ video: true });
+                // Jika kamera belakang tidak tersedia, gunakan kamera depan
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: true 
+                });
             } catch (err) {
                 alert('Tidak dapat mengakses kamera. Pastikan Anda memberikan izin.');
                 stopCamera();
                 return;
             }
         }
-        video.srcObject = stream;
+        
+        if (stream) {
+            video.srcObject = stream;
+        }
     });
 
     captureBtn.addEventListener('click', function () {
