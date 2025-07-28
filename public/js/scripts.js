@@ -4,10 +4,22 @@ document.addEventListener('DOMContentLoaded', function () {
     const sidebarClose = document.getElementById('sidebarClose');
     const sidenavNav = document.getElementById('layoutSidenav_nav');
     const body = document.body;
+    let windowWidth = window.innerWidth;
+
+    // Initialize sidebar state from localStorage
+    const savedState = localStorage.getItem('sb|sidebar-toggle');
+    if (savedState === 'true') {
+        body.classList.add('sb-sidenav-toggled');
+        sidenavNav.classList.add('sb-sidenav-toggled');
+    } else {
+        body.classList.remove('sb-sidenav-toggled');
+        sidenavNav.classList.remove('sb-sidenav-toggled');
+    }
 
     if (sidebarToggle) {
         sidebarToggle.addEventListener('click', function (e) {
             e.preventDefault();
+            e.stopPropagation(); // Prevent event from bubbling up
             body.classList.toggle('sb-sidenav-toggled');
             sidenavNav.classList.toggle('sb-sidenav-toggled');
 
@@ -19,6 +31,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (sidebarClose) {
         sidebarClose.addEventListener('click', function (e) {
             e.preventDefault();
+            e.stopPropagation(); // Prevent event from bubbling up
             body.classList.remove('sb-sidenav-toggled');
             sidenavNav.classList.remove('sb-sidenav-toggled');
 
@@ -27,17 +40,29 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
+    // Update window width when resizing
+    window.addEventListener('resize', function() {
+        windowWidth = window.innerWidth;
+        
+        // Auto-close sidebar on mobile when window is resized to mobile size
+        if (windowWidth < 768 && body.classList.contains('sb-sidenav-toggled')) {
+            body.classList.remove('sb-sidenav-toggled');
+            sidenavNav.classList.remove('sb-sidenav-toggled');
+            localStorage.setItem('sb|sidebar-toggle', 'false');
+        }
+    });
+
     // Close sidebar when clicking outside on mobile
     document.addEventListener('click', function (e) {
-        const windowWidth = window.innerWidth;
         if (
             windowWidth < 768 &&
             body.classList.contains('sb-sidenav-toggled') &&
-            !sidenavNav.contains(e.target) &&
-            !sidebarToggle.contains(e.target)
+            sidenavNav && !sidenavNav.contains(e.target) &&
+            sidebarToggle && !sidebarToggle.contains(e.target)
         ) {
             body.classList.remove('sb-sidenav-toggled');
             sidenavNav.classList.remove('sb-sidenav-toggled');
+            localStorage.setItem('sb|sidebar-toggle', 'false');
         }
     });
 
