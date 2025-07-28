@@ -12,7 +12,18 @@ document.addEventListener('DOMContentLoaded', function() {
         fetch(`/get-supervisor/${departemenId}`)
             .then(response => response.json())
             .then(data => {
-                supervisorInput.value = data.supervisor || '';
+                // Set supervisor value from response
+                if (data.is_group && Array.isArray(data.group_members) && data.group_members.length > 0) {
+                    // For group departments, show the list of members
+                    supervisorInput.value = data.group_members.join(', ');
+                } else {
+                    // For individual departments, show the supervisor name
+                    supervisorInput.value = data.supervisor || '';
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching supervisor data:', error);
+                supervisorInput.value = '';
             });
     }
 

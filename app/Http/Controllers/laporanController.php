@@ -397,26 +397,28 @@ class laporanController extends Controller
         
         if (!$departemen) {
             return response()->json([
-                'supervisor' => null
+                'supervisor' => '-',
+                'is_group' => false,
+                'group_members' => []
             ]);
         }
         
         if ($departemen->is_group) {
-            // If this is a group, return the formatted list of supervisors
-            $supervisors = array_map(function($member) {
-                return $member['supervisor'];
-            }, $departemen->group_members);
-            
-            return response()->json([
-                'supervisor' => implode(', ', $supervisors),
-                'is_group' => true,
-                'group_members' => $departemen->group_members
-            ]);
+            // Untuk departemen grup (seperti Manufaktur, LV, QC), tampilkan daftar group_members
+            if (!empty($departemen->group_members) && is_array($departemen->group_members)) {
+                $supervisorList = implode(', ', $departemen->group_members);
+                return response()->json([
+                    'supervisor' => $supervisorList,
+                    'is_group' => true,
+                    'group_members' => $departemen->group_members
+                ]);
+            }
         }
         
         return response()->json([
             'supervisor' => $departemen->supervisor,
-            'is_group' => false
+            'is_group' => false,
+            'group_members' => []
         ]);
     }
 
