@@ -163,12 +163,13 @@ $(document).ready(function() {
                 },
                 {data: 'tenggat_waktu', name: 'tenggat_waktu'},
                 {data: 'status', name: 'status'},
-                {data: 'penyelesaian', name: 'penyelesaian', orderable: false, searchable: false},
+                {data: 'penyelesaian', name: 'penyelesaian', orderable: false, searchable: false, className: 'text-center align-middle'},
                 {
                     data: 'aksi', 
                     name: 'aksi', 
                     orderable: false, 
                     searchable: false,
+                    className: 'text-center align-middle',
                     render: function(data, type, row, meta) {
                         let editUrl = `/edit${row.id}`;
                         let deleteUrl = `/laporan/${row.id}/delete`;
@@ -186,7 +187,7 @@ $(document).ready(function() {
                             <i class="fas fa-trash-alt"></i> Hapus
                         </button>`;
                         
-                        return `<div class="d-flex action-btn-container">${editBtn}${deleteBtn}</div>`;
+                        return `<div class="d-flex justify-content-center action-btn-container">${editBtn}${deleteBtn}</div>`;
                     }
                 }
             ],
