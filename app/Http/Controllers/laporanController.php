@@ -89,7 +89,6 @@ class laporanController extends Controller
             'Foto.*.image' => 'Semua file yang diunggah harus berupa gambar.',
             'Foto.*.mimes' => 'Format foto tidak valid. Gunakan: JPG, PNG, JPEG, GIF, SVG.',
             'Foto.*.max' => 'Ukuran setiap foto tidak boleh lebih dari 2MB.',
-            // Hapus pesan untuk batasan jumlah foto
             'departemen_supervisor_id.required' => 'Mohon pilih departemen untuk menentukan penanggung jawab masalah.',
             'departemen_supervisor_id.exists' => 'Departemen yang dipilih tidak valid. Silakan pilih dari daftar yang tersedia.',
             'kategori_masalah.required' => 'Mohon pilih kategori masalah untuk klasifikasi yang tepat.',
@@ -100,7 +99,7 @@ class laporanController extends Controller
         ];
 
         $request->validate([
-            'Foto' => 'nullable|array', // Hapus max:5
+            'Foto' => 'nullable|array',
             'Foto.*' => 'image|mimes:jpg,png,jpeg,gif,svg|max:2048',
             'departemen_supervisor_id' => 'required|exists:departemen_supervisors,id',
             'kategori_masalah' => 'required|string',
@@ -111,13 +110,25 @@ class laporanController extends Controller
 
         // Cari laporan berdasarkan ID
         $laporan = laporan::findOrFail($id);
+        
+        // Simpan data awal sebelum perubahan
+        $oldData = [
+            'departemen_supervisor_id' => $laporan->departemen_supervisor_id,
+            'kategori_masalah' => $laporan->kategori_masalah,
+            'deskripsi_masalah' => $laporan->deskripsi_masalah,
+            'tenggat_waktu' => $laporan->tenggat_waktu,
+            'status' => $laporan->status,
+        ];
+        
+        // Simpan nama departemen lama untuk perbandingan
+        $oldDepartemen = $laporan->departemenSupervisor ? $laporan->departemenSupervisor->departemen : '-';
 
         $existingPhotos = $request->input('existing_photos', []);
         $newlyUploadedPhotos = [];
 
         if ($request->hasFile('Foto')) {
             foreach ($request->file('Foto') as $file) {
-                $fileName = 'Foto-' . uniqid() . '.' . $file->extension();
+                $fileName = 'foto_' . time() . '_' . uniqid() . '.' . $file->extension();
                 $file->move(public_path('images'), $fileName);
                 $newlyUploadedPhotos[] = $fileName;
             }
@@ -125,11 +136,6 @@ class laporanController extends Controller
 
         $allPhotos = array_merge($existingPhotos, $newlyUploadedPhotos);
         
-        // Hapus validasi jumlah foto
-        // if (count($allPhotos) > 5) {
-        //     return back()->withErrors(['Foto' => 'Jumlah total foto tidak boleh lebih dari 5.'])->withInput();
-        // }
-
         // Hapus file foto lama yang tidak ada di `existing_photos`
         $oldPhotos = $laporan->Foto ?: []; // Model sudah cast ke array
         $photosToDelete = array_diff($oldPhotos, $existingPhotos);
@@ -141,15 +147,32 @@ class laporanController extends Controller
 
         // Perbarui data di database
         $laporan->update([
-            'Foto' => $allPhotos, // Langsung gunakan array, model akan handle encoding
+            'Foto' => $allPhotos,
             'departemen_supervisor_id' => $request->departemen_supervisor_id,
             'kategori_masalah' => $request->kategori_masalah,
             'deskripsi_masalah' => $request->deskripsi_masalah,
             'tenggat_waktu' => $request->tenggat_waktu,
-            'status' => $request->status, // Perbarui status
+            'status' => $request->status,
         ]);
+        
+        // Lacak perubahan yang terjadi
+        $perubahan = $this->detectChanges($oldData, [
+            'departemen_supervisor_id' => $request->departemen_supervisor_id,
+            'kategori_masalah' => $request->kategori_masalah,
+            'deskripsi_masalah' => $request->deskripsi_masalah,
+            'tenggat_waktu' => $request->tenggat_waktu,
+            'status' => $request->status,
+        ], $oldDepartemen);
+        
+        // Reload laporan untuk mendapatkan data relasi terbaru
+        $laporan = laporan::with('departemenSupervisor')->find($id);
 
-        // Kirim notifikasi jika status ditugaskan
+        // Kirim notifikasi perubahan jika ada perubahan
+        if (!empty($perubahan)) {
+            $this->sendEditNotifications($laporan, $perubahan);
+        }
+
+        // Kirim notifikasi jika status ditugaskan (tetap pertahankan logika ini)
         if ($request->status == 'Ditugaskan') {
             $this->sendSupervisorNotifications($laporan);
         }
@@ -632,6 +655,90 @@ class laporanController extends Controller
                     \Log::error("Gagal mengirim email notifikasi: " . $e->getMessage());
                 }
             }
+        }
+    }
+
+    /**
+     * Deteksi perubahan yang terjadi pada laporan
+     * 
+     * @param array $oldData Data laporan lama
+     * @param array $newData Data laporan baru
+     * @param string $oldDepartemen Nama departemen lama
+     * @return array
+     */
+    private function detectChanges(array $oldData, array $newData, string $oldDepartemen): array
+    {
+        $perubahan = [];
+        
+        // Buat nama-nama field yang lebih user-friendly
+        $fieldNames = [
+            'departemen_supervisor_id' => 'Departemen',
+            'kategori_masalah' => 'Kategori Masalah',
+            'deskripsi_masalah' => 'Deskripsi Masalah',
+            'tenggat_waktu' => 'Tenggat Waktu',
+            'status' => 'Status',
+        ];
+        
+        // Periksa perubahan departemen (perlu query untuk mendapatkan nama departemen)
+        if ($oldData['departemen_supervisor_id'] != $newData['departemen_supervisor_id']) {
+            $newDepartemen = DepartemenSupervisor::find($newData['departemen_supervisor_id'])->departemen ?? '-';
+            $perubahan[$fieldNames['departemen_supervisor_id']] = [
+                'old' => $oldDepartemen,
+                'new' => $newDepartemen
+            ];
+        }
+        
+        // Periksa perubahan pada field lainnya
+        foreach (['kategori_masalah', 'deskripsi_masalah', 'status'] as $field) {
+            if ($oldData[$field] != $newData[$field]) {
+                $perubahan[$fieldNames[$field]] = [
+                    'old' => $oldData[$field],
+                    'new' => $newData[$field]
+                ];
+            }
+        }
+        
+        // Periksa perubahan tanggal (format agar lebih mudah dibaca)
+        if ($oldData['tenggat_waktu'] != $newData['tenggat_waktu']) {
+            $perubahan[$fieldNames['tenggat_waktu']] = [
+                'old' => \Carbon\Carbon::parse($oldData['tenggat_waktu'])->format('d-m-Y'),
+                'new' => \Carbon\Carbon::parse($newData['tenggat_waktu'])->format('d-m-Y')
+            ];
+        }
+        
+        return $perubahan;
+    }
+
+    /**
+     * Helper method to send notifications about edited reports
+     * 
+     * @param Laporan $laporan
+     * @param array $perubahan
+     */
+    private function sendEditNotifications($laporan, array $perubahan)
+    {
+        $supervisor = $laporan->departemenSupervisor;
+        if (!$supervisor) {
+            return;
+        }
+
+        try {
+            if ($supervisor->is_group) {
+                // Jika supervisor adalah grup, kirim email ke alamat departemen
+                if (!empty($supervisor->email)) {
+                    Mail::to($supervisor->email)
+                        ->send(new \App\Mail\LaporanDieditSupervisor($laporan, $perubahan));
+                }
+            } else {
+                // Jika supervisor individual, kirim email ke supervisor
+                if (!empty($supervisor->email)) {
+                    Mail::to($supervisor->email)
+                        ->send(new \App\Mail\LaporanDieditSupervisor($laporan, $perubahan));
+                }
+            }
+        } catch (\Exception $e) {
+            // Log error tapi jangan gagalkan proses utama
+            \Log::error('Gagal mengirim email notifikasi edit: ' . $e->getMessage());
         }
     }
 }
