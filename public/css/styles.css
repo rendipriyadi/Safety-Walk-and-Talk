@@ -1063,3 +1063,33 @@ optgroup option {
         z-index: 1025;
     }
 }
+
+/* DataTables search and length menu styling */
+.dataTables_wrapper .dataTables_length {
+    float: left;
+}
+
+.dataTables_wrapper .dataTables_filter {
+    float: right;
+    text-align: right;
+}
+
+/* Responsive adjustment */
+@media (max-width: 767px) {
+    .dataTables_wrapper .dataTables_length,
+    .dataTables_wrapper .dataTables_filter {
+        float: none;
+        text-align: left;
+    }
+    
+    .dataTables_wrapper .dataTables_filter {
+        margin-top: 10px;
+    }
+}
+
+/* Ensure filter button is properly aligned */
+#filterIconBtn {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 5px;
+}

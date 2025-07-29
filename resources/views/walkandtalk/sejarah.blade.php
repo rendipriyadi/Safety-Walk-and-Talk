@@ -274,6 +274,7 @@ $(document).ready(function() {
                     previous: "Sebelumnya"
                 }
             },
+            dom: '<"row mb-3"<"col-md-6"l><"col-md-6 text-end"f>>rtip',
             drawCallback: function(settings) {
                 ensureFilterButton();
             }

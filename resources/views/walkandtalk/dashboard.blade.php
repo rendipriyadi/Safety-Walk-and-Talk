@@ -103,7 +103,7 @@ function ensureFilterButton() {
     var filterBtn = $('#filterIconBtn');
     if (filterBtn.length && $('.dataTables_filter').length) {
         if (!$.contains($('.dataTables_filter')[0], filterBtn[0])) {
-            $('.dataTables_filter').prepend(filterBtn.show());
+            $('.dataTables_filter label').before(filterBtn.show());
         } else {
             filterBtn.show();
         }
@@ -218,7 +218,8 @@ $(document).ready(function() {
                     next: "Selanjutnya",
                     previous: "Sebelumnya"
                 }
-            }
+            },
+            dom: '<"row mb-3"<"col-md-6"l><"col-md-6 text-end"f>>rtip'
         });
 
         table.off('draw.dt'); // Hapus event handler lama untuk menghindari duplikasi
