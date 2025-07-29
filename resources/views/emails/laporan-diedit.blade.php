@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Perubahan Laporan Safety Walk and Talk</title>
+    <title>Perubahan Laporan Safety Walk and Talk | Siemens</title>
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}?v={{ time() }}">
 </head>
 
 <body style="margin: 0; padding: 0; background-color: #ffffff; font-family: Arial, sans-serif; line-height: 1.6;">

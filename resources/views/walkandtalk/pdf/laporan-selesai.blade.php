@@ -1,7 +1,7 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Laporan Safety Walk and Talk</title>
+    <title>Laporan Safety Walk and Talk | Siemens</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -91,6 +91,7 @@
             margin-top: 5px;
         }
     </style>
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
 </head>
 <body>
     <div class="header">

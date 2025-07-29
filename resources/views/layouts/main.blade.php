@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, maximum-scale=1" />
     <meta name="description" content="Siemens Safety Walk and Talk - Sistem Pelaporan Masalah Safety dan 5S" />
     <meta name="theme-color" content="#009999" />
-    <title>@yield('title', 'Safety Walk and Talk') - Siemens</title>
+    <title>@yield('title', 'Safety Walk and Talk')</title>
     
     <!-- Preload Critical Assets -->
     <link rel="preload" href="{{ asset('css/siemens-font.css') }}" as="style">
@@ -19,9 +19,10 @@
     <link href="{{ asset('css/styles.css') }}?v={{ time() }}" rel="stylesheet" />
     <link href="{{ asset('css/siemens-font.css') }}?v={{ time() }}" rel="stylesheet" />
     
-    <!-- Icons & Manifest -->
-    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}?v={{ time() }}">
+    <link rel="shortcut icon" href="{{ asset('images/favicon.png') }}?v={{ time() }}">
+    <link rel="apple-touch-icon" href="{{ asset('images/favicon.png') }}?v={{ time() }}">
     <link rel="manifest" href="{{ asset('manifest.json') }}">
 
     <!-- CSRF Token -->

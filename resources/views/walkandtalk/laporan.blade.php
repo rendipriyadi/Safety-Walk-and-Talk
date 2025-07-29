@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', 'Tambah Laporan')
+@section('title', 'Buat Laporan Baru')
 
 @section('content')
 <div class="container-fluid px-4">
