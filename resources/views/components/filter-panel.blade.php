@@ -71,6 +71,28 @@
                         @endforeach
                     </select>
                 </div>
+
+                <!-- Target Inspection -->
+                <div class="col-md-6 col-lg-3 mb-3">
+                    <label class="form-label">Target Inspection</label>
+                    <select class="form-select filter-control" id="departemen" name="departemen">
+                        <option value="">Semua Target Inspection</option>
+                        <optgroup label="Area">
+                            @foreach($departemens->where('is_group', true) as $dept)
+                                @if(strpos($dept->departemen, 'LV') === false)
+                                    <option value="{{ $dept->id }}">{{ $dept->departemen }}</option>
+                                @endif
+                            @endforeach
+                        </optgroup>
+                        <optgroup label="Station">
+                            @foreach($departemens->where('is_group', false) as $dept)
+                                @if(strpos($dept->departemen, 'LV') === false)
+                                    <option value="{{ $dept->id }}">{{ $dept->departemen }}</option>
+                                @endif
+                            @endforeach
+                        </optgroup>
+                    </select>
+                </div>
             </div>
             
             <div class="d-flex justify-content-between mt-2">

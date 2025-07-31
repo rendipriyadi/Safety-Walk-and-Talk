@@ -31,7 +31,7 @@
                                 <li><strong>Kategori:</strong> {{ $laporan->kategori_masalah }}</li>
                                 <li><strong>Deskripsi:</strong> {{ $laporan->deskripsi_masalah }}</li>
                                 <li><strong>Tenggat Waktu:</strong> {{ \Carbon\Carbon::parse($laporan->tenggat_waktu)->format('d-m-Y') }}</li>
-                                <li><strong>Departemen:</strong> {{ $laporan->departemenSupervisor->departemen }}</li>
+                                <li><strong>Target Inspection:</strong> {{ $laporan->departemenSupervisor->departemen }}</li>
                             </ul>
                             <p style="margin: 0 0 10px;">
                                 Silakan kunjungi sistem Safety Walk and Talk untuk melihat lebih detail dan menyelesaikan laporan ini:

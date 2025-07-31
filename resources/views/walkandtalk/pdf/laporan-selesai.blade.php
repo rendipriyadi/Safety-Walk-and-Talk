@@ -106,7 +106,7 @@
                 <th width="3%">No</th>
                 <th width="7%">Tanggal Laporan</th>
                 <th width="7%">Tanggal Selesai</th>
-                <th width="15%">Departemen</th>
+                <th width="15%">Target Inspection</th>
                 <th width="13%">Kategori</th>
                 <th width="27%">Masalah</th>
                 <th width="27%">Penyelesaian</th>

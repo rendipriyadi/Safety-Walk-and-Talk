@@ -14,7 +14,7 @@
         <div class="card-body">
             <div class="row">
                 <div class="col-md-4">
-                    <p class="fw-bold mb-1">Departemen:</p>
+                    <p class="fw-bold mb-1">Target Inspection:</p>
                     <p>{{ $laporan->departemenSupervisor->departemen }}</p>
                 </div>
                 <div class="col-md-4">

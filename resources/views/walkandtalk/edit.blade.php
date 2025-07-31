@@ -52,24 +52,28 @@
             </div>
 
             <div class="mb-3">
-                <label for="departemen" class="form-label">Departemen:</label>
+                <label for="departemen" class="form-label">Target Inspection:</label>
                 <select class="form-select" id="departemen" name="departemen_supervisor_id" required>
-                    <option value="">Pilih Departemen</option>
-                    <optgroup label="Gabungan">
+                    <option value="">Pilih Target Inspection</option>
+                    <optgroup label="Area">
                         @foreach($departemens->where('is_group', true) as $dept)
-                            <option value="{{ $dept->id }}" {{ $laporan->departemen_supervisor_id == $dept->id ? 'selected' : '' }}>{{ $dept->departemen }}</option>
+                            @if(strpos($dept->departemen, 'LV') === false)
+                                <option value="{{ $dept->id }}" {{ $laporan->departemen_supervisor_id == $dept->id ? 'selected' : '' }}>{{ $dept->departemen }}</option>
+                            @endif
                         @endforeach
                     </optgroup>
-                    <optgroup label="Individual">
+                    <optgroup label="Station">
                         @foreach($departemens->where('is_group', false) as $dept)
-                            <option value="{{ $dept->id }}" {{ $laporan->departemen_supervisor_id == $dept->id ? 'selected' : '' }}>{{ $dept->departemen }}</option>
+                            @if(strpos($dept->departemen, 'LV') === false)
+                                <option value="{{ $dept->id }}" {{ $laporan->departemen_supervisor_id == $dept->id ? 'selected' : '' }}>{{ $dept->departemen }}</option>
+                            @endif
                         @endforeach
                     </optgroup>
                 </select>
             </div>
 
             <div class="mb-3">
-                <label for="supervisor" class="form-label">Supervisor:</label>
+                <label for="supervisor" class="form-label">Penanggung Jawab:</label>
                 <input type="text" class="form-control" id="supervisor" value="{{ $laporan->departemenSupervisor->supervisor }}" readonly>
             </div>
 
