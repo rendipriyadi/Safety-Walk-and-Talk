@@ -21,24 +21,6 @@
                     </div>
                 </div>
 
-                <!-- Departemen -->
-                <div class="col-md-6 col-lg-3 mb-3">
-                    <label class="form-label">Departemen</label>
-                    <select class="form-select filter-control" id="departemen" name="departemen">
-                        <option value="">Semua Departemen</option>
-                        <optgroup label="Gabungan">
-                            @foreach($departemens->where('is_group', true) as $dept)
-                                <option value="{{ $dept->id }}">{{ $dept->departemen }}</option>
-                            @endforeach
-                        </optgroup>
-                        <optgroup label="Individual">
-                            @foreach($departemens->where('is_group', false) as $dept)
-                                <option value="{{ $dept->id }}">{{ $dept->departemen }}</option>
-                            @endforeach
-                        </optgroup>
-                    </select>
-                </div>
-
                 <!-- Kategori Masalah -->
                 <div class="col-md-6 col-lg-3 mb-3">
                     <label class="form-label">Kategori Masalah</label>
@@ -75,21 +57,24 @@
                 <!-- Target Inspection -->
                 <div class="col-md-6 col-lg-3 mb-3">
                     <label class="form-label">Target Inspection</label>
-                    <select class="form-select filter-control" id="departemen" name="departemen">
+                    <select class="form-select filter-control" id="target_inspection" name="target_inspection">
                         <option value="">Semua Target Inspection</option>
                         <optgroup label="Area">
-                            @foreach($departemens->where('is_group', true) as $dept)
-                                @if(strpos($dept->departemen, 'LV') === false)
-                                    <option value="{{ $dept->id }}">{{ $dept->departemen }}</option>
-                                @endif
-                            @endforeach
+                            <option value="1">Manufaktur</option>
+                            <option value="2">QC</option>
+                            <option value="3">Warehouse</option>
                         </optgroup>
                         <optgroup label="Station">
-                            @foreach($departemens->where('is_group', false) as $dept)
-                                @if(strpos($dept->departemen, 'LV') === false)
-                                    <option value="{{ $dept->id }}">{{ $dept->departemen }}</option>
-                                @endif
-                            @endforeach
+                            <option value="4">LV Assembly</option>
+                            <option value="5">LV Box</option>
+                            <option value="6">LV Module</option>
+                            <option value="7">MV Assembly</option>
+                            <option value="8">Prefabrication</option>
+                            <option value="9">Packing</option>
+                            <option value="10">Tool Store</option>
+                            <option value="11">QC LV</option>
+                            <option value="12">QC MV</option>
+                            <option value="13">IQC</option>
                         </optgroup>
                     </select>
                 </div>

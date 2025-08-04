@@ -31,18 +31,21 @@
                 <select class="form-select @error('departemen_supervisor_id') is-invalid @enderror" id="departemen" name="departemen_supervisor_id" required>
                     <option value="">Pilih Target Inspection</option>
                     <optgroup label="Area">
-                        @foreach($departemens->where('is_group', true) as $dept)
-                            @if(strpos($dept->departemen, 'LV') === false)
-                                <option value="{{ $dept->id }}" {{ old('departemen_supervisor_id') == $dept->id ? 'selected' : '' }}>{{ $dept->departemen }}</option>
-                            @endif
-                        @endforeach
+                        <option value="1">Manufaktur</option>
+                        <option value="2">QC</option>
+                        <option value="3">Warehouse</option>
                     </optgroup>
                     <optgroup label="Station">
-                        @foreach($departemens->where('is_group', false) as $dept)
-                            @if(strpos($dept->departemen, 'LV') === false)
-                                <option value="{{ $dept->id }}" {{ old('departemen_supervisor_id') == $dept->id ? 'selected' : '' }}>{{ $dept->departemen }}</option>
-                            @endif
-                        @endforeach
+                        <option value="4">LV Assembly</option>
+                        <option value="5">LV Box</option>
+                        <option value="6">LV Module</option>
+                        <option value="7">MV Assembly</option>
+                        <option value="8">Prefabrication</option>
+                        <option value="9">Packing</option>
+                        <option value="10">Tool Store</option>
+                        <option value="11">QC LV</option>
+                        <option value="12">QC MV</option>
+                        <option value="13">IQC</option>
                     </optgroup>
                 </select>
                 @error('departemen_supervisor_id')

@@ -56,18 +56,21 @@
                 <select class="form-select" id="departemen" name="departemen_supervisor_id" required>
                     <option value="">Pilih Target Inspection</option>
                     <optgroup label="Area">
-                        @foreach($departemens->where('is_group', true) as $dept)
-                            @if(strpos($dept->departemen, 'LV') === false)
-                                <option value="{{ $dept->id }}" {{ $laporan->departemen_supervisor_id == $dept->id ? 'selected' : '' }}>{{ $dept->departemen }}</option>
-                            @endif
-                        @endforeach
+                        <option value="1" {{ $laporan->departemen_supervisor_id == 1 ? 'selected' : '' }}>Manufaktur</option>
+                        <option value="2" {{ $laporan->departemen_supervisor_id == 2 ? 'selected' : '' }}>QC</option>
+                        <option value="3" {{ $laporan->departemen_supervisor_id == 3 ? 'selected' : '' }}>Warehouse</option>
                     </optgroup>
                     <optgroup label="Station">
-                        @foreach($departemens->where('is_group', false) as $dept)
-                            @if(strpos($dept->departemen, 'LV') === false)
-                                <option value="{{ $dept->id }}" {{ $laporan->departemen_supervisor_id == $dept->id ? 'selected' : '' }}>{{ $dept->departemen }}</option>
-                            @endif
-                        @endforeach
+                        <option value="4" {{ $laporan->departemen_supervisor_id == 4 ? 'selected' : '' }}>LV Assembly</option>
+                        <option value="5" {{ $laporan->departemen_supervisor_id == 5 ? 'selected' : '' }}>LV Box</option>
+                        <option value="6" {{ $laporan->departemen_supervisor_id == 6 ? 'selected' : '' }}>LV Module</option>
+                        <option value="7" {{ $laporan->departemen_supervisor_id == 7 ? 'selected' : '' }}>MV Assembly</option>
+                        <option value="8" {{ $laporan->departemen_supervisor_id == 8 ? 'selected' : '' }}>Prefabrication</option>
+                        <option value="9" {{ $laporan->departemen_supervisor_id == 9 ? 'selected' : '' }}>Packing</option>
+                        <option value="10" {{ $laporan->departemen_supervisor_id == 10 ? 'selected' : '' }}>Tool Store</option>
+                        <option value="11" {{ $laporan->departemen_supervisor_id == 11 ? 'selected' : '' }}>QC LV</option>
+                        <option value="12" {{ $laporan->departemen_supervisor_id == 12 ? 'selected' : '' }}>QC MV</option>
+                        <option value="13" {{ $laporan->departemen_supervisor_id == 13 ? 'selected' : '' }}>IQC</option>
                     </optgroup>
                 </select>
             </div>
