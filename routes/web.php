@@ -20,3 +20,4 @@ Route::get('/get-supervisor/{id}', [laporanController::class, 'getSupervisor'])-
 Route::get('/sejarah/datatables', [laporanController::class, 'sejarahDatatables'])->name('sejarah.datatables');
 Route::get('/laporan/penyelesaian/{id}', [laporanController::class, 'getPenyelesaian']);
 Route::get('/sejarah/download', [laporanController::class, 'downloadSejarah'])->name('sejarah.download');
+Route::get('/get-penanggung-jawab/{areaId}', [laporanController::class, 'getPenanggungJawab'])->name('get.penanggung.jawab');

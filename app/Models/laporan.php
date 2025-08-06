@@ -15,7 +15,9 @@ class laporan extends Model
     protected $fillable = [
         'Tanggal',
         'Foto',
-        'departemen_supervisor_id',
+        'departemen_supervisor_id', // Tetap menyimpan untuk backward compatibility
+        'area_id',                  // Kolom baru
+        'penanggung_jawab_id',      // Kolom baru
         'kategori_masalah',
         'deskripsi_masalah',
         'tenggat_waktu',
@@ -39,5 +41,17 @@ class laporan extends Model
     public function departemenSupervisor()
     {
         return $this->belongsTo(DepartemenSupervisor::class, 'departemen_supervisor_id', 'id');
+    }
+    
+    // Relasi baru untuk area
+    public function area()
+    {
+        return $this->belongsTo(Area::class);
+    }
+    
+    // Relasi baru untuk penanggung jawab
+    public function penanggungJawab()
+    {
+        return $this->belongsTo(PenanggungJawab::class);
     }
 }

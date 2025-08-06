@@ -20,48 +20,52 @@
                     <video id="video" autoplay playsinline style="width:100%; max-width:350px; border:1px solid #ccc; border-radius:8px;"></video>
                     <canvas id="canvas" style="display:none;"></canvas>
                     <div class="mt-2">
-                        <button type="button" class="btn btn-success" id="captureBtn">Gunakan Foto</button>
-                        <button type="button" class="btn btn-danger" id="closeCameraBtn">Tutup Kamera</button>
+                        <button type="button" class="btn btn-primary" id="captureBtn">
+                            <i class="fas fa-camera me-1"></i>Ambil Foto
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" id="closeCameraBtn">
+                            <i class="fas fa-times me-1"></i>Tutup Kamera
+                        </button>
                     </div>
                 </div>
             </div>
 
+            <!-- Area Dropdown -->
             <div class="mb-3">
-                <label for="departemen" class="form-label">Target Inspection:</label>
-                <select class="form-select @error('departemen_supervisor_id') is-invalid @enderror" id="departemen" name="departemen_supervisor_id" required>
-                    <option value="">Pilih Target Inspection</option>
-                    <optgroup label="Area">
-                        <option value="1">Manufaktur</option>
-                        <option value="2">QC</option>
-                        <option value="3">Warehouse</option>
-                    </optgroup>
-                    <optgroup label="Station">
-                        <option value="4">LV Assembly</option>
-                        <option value="5">LV Box</option>
-                        <option value="6">LV Module</option>
-                        <option value="7">MV Assembly</option>
-                        <option value="8">Prefabrication</option>
-                        <option value="9">Packing</option>
-                        <option value="10">Tool Store</option>
-                        <option value="11">QC LV</option>
-                        <option value="12">QC MV</option>
-                        <option value="13">IQC</option>
-                    </optgroup>
+                <label for="area_id" class="form-label">Area:</label>
+                <select class="form-select @error('area_id') is-invalid @enderror" id="area_id" name="area_id" required>
+                    <option value="">Pilih Area</option>
+                    @foreach($areas as $area)
+                        <option value="{{ $area->id }}" {{ old('area_id') == $area->id ? 'selected' : '' }}>{{ $area->name }}</option>
+                    @endforeach
                 </select>
-                @error('departemen_supervisor_id')
+                @error('area_id')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
 
+            <!-- Station Dropdown (akan diisi dinamis berdasarkan area) -->
+            <div class="mb-3">
+                <label for="penanggung_jawab_id" class="form-label">Station: <small class="text-muted">(Opsional)</small></label>
+                <select class="form-select @error('penanggung_jawab_id') is-invalid @enderror" id="penanggung_jawab_id" name="penanggung_jawab_id">
+                    <option value="">Pilih Station</option>
+                    <!-- Options will be populated dynamically based on selected area -->
+                </select>
+                @error('penanggung_jawab_id')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <!-- Penanggung Jawab Display -->
             <div class="mb-3">
                 <label for="supervisor" class="form-label">Penanggung Jawab:</label>
-                <input type="text" class="form-control" id="supervisor" name="supervisor" readonly>
+                <input type="text" class="form-control" id="supervisor" readonly>
             </div>
 
             <div class="mb-3">
                 <label for="kategori_masalah" class="form-label">Kategori Masalah:</label>
                 <select class="form-select @error('kategori_masalah') is-invalid @enderror" id="kategori_masalah" name="kategori_masalah" required>
-                    <option value="">Pilih Kategori Masalah</option>
+                    <option value="">Pilih Kategori</option>
                     <option value="Safety: Potensi Bahaya" {{ old('kategori_masalah') == 'Safety: Potensi Bahaya' ? 'selected' : '' }}>Safety: Potensi Bahaya</option>
                     <option value="5S: Ringkas, Rapi, Resik, Rawat, dan Rajin" {{ old('kategori_masalah') == '5S: Ringkas, Rapi, Resik, Rawat, dan Rajin' ? 'selected' : '' }}>5S: Ringkas, Rapi, Resik, Rawat, dan Rajin</option>
                 </select>
@@ -138,7 +142,7 @@ document.addEventListener('DOMContentLoaded', function() {
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-    // --- Elements ---
+    // --- Camera & File Handling ---
     const fotoInput = document.getElementById('Foto');
     const previewContainer = document.getElementById('foto-preview-container');
     const openCameraBtn = document.getElementById('openCameraBtn');
@@ -148,123 +152,105 @@ document.addEventListener('DOMContentLoaded', function() {
     const captureBtn = document.getElementById('captureBtn');
     const closeCameraBtn = document.getElementById('closeCameraBtn');
     
-    // --- State ---
-    let fileStore = []; // The single source of truth for all files
+    let fileStore = []; // Store for files
     let stream = null;
 
-    // --- File Input Handling ---
-    fotoInput.addEventListener('change', function(event) {
-        const newFiles = Array.from(event.target.files);
-        // When user selects files, it replaces existing ones from the input,
-        // so we combine our camera files with the new selection.
-        const cameraFiles = fileStore.filter(f => f.name.startsWith('camera-'));
-        addFiles([...cameraFiles, ...newFiles], true);
-    });
-
-    // --- Camera Handling ---
-    openCameraBtn.addEventListener('click', async function () {
-        cameraContainer.style.display = 'block';
-        openCameraBtn.style.display = 'none';
-        
-        try {
-            // Pertama coba gunakan kamera belakang
-            stream = await navigator.mediaDevices.getUserMedia({ 
-                video: { facingMode: "environment" } 
-            });
-        } catch (e) {
-            try {
-                // Jika kamera belakang tidak tersedia, gunakan kamera depan
-                stream = await navigator.mediaDevices.getUserMedia({ 
-                    video: true 
-                });
-            } catch (err) {
-                alert('Tidak dapat mengakses kamera. Pastikan Anda memberikan izin.');
-                stopCamera();
-                return;
-            }
-        }
-        
-        if (stream) {
-            video.srcObject = stream;
-        }
-    });
-
-    captureBtn.addEventListener('click', function () {
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
-
-        canvas.toBlob(function (blob) {
-            const newFile = new File([blob], `camera-${Date.now()}.jpg`, { type: 'image/jpeg' });
-            addFiles([newFile]); // Add camera photo to fileStore
-        }, 'image/jpeg', 0.95);
-    });
-
-    closeCameraBtn.addEventListener('click', stopCamera);
-
-    // --- Helper Functions ---
-    function addFiles(newFiles, isReplacement = false) {
-        let combined = isReplacement ? newFiles : [...fileStore, ...newFiles];
-
-        fileStore = combined;
-        updateFileInput();
-        renderPreviews();
-
-        openCameraBtn.style.display = 'inline-block';
-    }
-
-    function stopCamera() {
-        if (stream) {
-            stream.getTracks().forEach(track => track.stop());
-            stream = null;
-        }
-        video.srcObject = null;
-        cameraContainer.style.display = 'none';
-        openCameraBtn.style.display = 'inline-block';
-    }
-
-    function renderPreviews() {
-        previewContainer.innerHTML = '';
-        fileStore.forEach((file, index) => {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const previewWrapper = document.createElement('div');
-                previewWrapper.className = 'position-relative d-inline-block';
-                
-                const img = document.createElement('img');
-                img.src = e.target.result;
-                img.style.width = '100px';
-                img.style.height = '100px';
-                img.style.objectFit = 'cover';
-                img.className = 'img-thumbnail';
-
-                const removeBtn = document.createElement('button');
-                removeBtn.innerHTML = '&times;';
-                removeBtn.type = 'button';
-                removeBtn.className = 'btn btn-danger btn-sm position-absolute top-0 end-0 m-1 p-0 d-flex justify-content-center align-items-center';
-                removeBtn.style.width = '20px';
-                removeBtn.style.height = '20px';
-                removeBtn.style.lineHeight = '1';
-                removeBtn.onclick = function() {
-                    fileStore.splice(index, 1);
-                    updateFileInput();
-                    renderPreviews();
-                    
-                    openCameraBtn.style.display = 'inline-block';
-                };
-
-                previewWrapper.appendChild(img);
-                previewWrapper.appendChild(removeBtn);
-                previewContainer.appendChild(previewWrapper);
-            }
-            reader.readAsDataURL(file);
+    if (fotoInput && openCameraBtn) {
+        fotoInput.addEventListener('change', function(event) {
+            const newFiles = Array.from(event.target.files);
+            const cameraFiles = fileStore.filter(f => f.name.startsWith('camera-'));
+            addFiles([...cameraFiles, ...newFiles], true);
         });
-    }
 
-    function updateFileInput() {
-        const dataTransfer = new DataTransfer();
-        fileStore.forEach(file => dataTransfer.items.add(file));
-        fotoInput.files = dataTransfer.files;
+        openCameraBtn.addEventListener('click', async function () {
+            cameraContainer.style.display = 'block';
+            openCameraBtn.style.display = 'none';
+            
+            try {
+                // Try rear camera first
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: "environment" } 
+                });
+            } catch (e) {
+                try {
+                    // Fallback to any available camera
+                    stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: true 
+                    });
+                } catch (err) {
+                    alert('Tidak dapat mengakses kamera. Pastikan browser memiliki izin mengakses kamera.');
+                    openCameraBtn.style.display = 'inline-block';
+                    cameraContainer.style.display = 'none';
+                }
+            }
+            
+            if (stream) {
+                video.srcObject = stream;
+            }
+        });
+
+        captureBtn.addEventListener('click', function () {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+            canvas.toBlob(function (blob) {
+                const newFile = new File([blob], `camera-${Date.now()}.jpg`, { type: 'image/jpeg' });
+                addFiles([newFile]);
+            }, 'image/jpeg', 0.95);
+        });
+
+        closeCameraBtn.addEventListener('click', stopCamera);
+
+        function addFiles(newFiles, isReplacement = false) {
+            let combined = isReplacement ? newFiles : [...fileStore, ...newFiles];
+            fileStore = combined;
+            updateFileInput();
+            renderPreviews();
+            openCameraBtn.style.display = 'inline-block';
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            video.srcObject = null;
+            cameraContainer.style.display = 'none';
+            openCameraBtn.style.display = 'inline-block';
+        }
+
+        function renderPreviews() {
+            previewContainer.innerHTML = '';
+            fileStore.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.createElement('div');
+                    preview.className = 'position-relative';
+                    preview.innerHTML = `
+                        <img src="${e.target.result}" alt="Preview" class="img-thumbnail" style="width: 100px; height: 100px; object-fit: cover;">
+                        <button type="button" class="btn btn-sm btn-danger position-absolute top-0 end-0 remove-preview-btn" data-index="${index}">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    `;
+                    previewContainer.appendChild(preview);
+                    
+                    // Add event listener to remove button
+                    preview.querySelector('.remove-preview-btn').addEventListener('click', function() {
+                        const idx = this.getAttribute('data-index');
+                        fileStore.splice(idx, 1);
+                        updateFileInput();
+                        renderPreviews();
+                    });
+                }
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function updateFileInput() {
+            const dataTransfer = new DataTransfer();
+            fileStore.forEach(file => dataTransfer.items.add(file));
+            fotoInput.files = dataTransfer.files;
+        }
     }
 });
 </script>

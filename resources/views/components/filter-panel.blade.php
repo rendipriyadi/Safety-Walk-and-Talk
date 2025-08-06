@@ -31,18 +31,6 @@
                     </select>
                 </div>
 
-                <!-- Status (hanya untuk dashboard) -->
-                @if(isset($showStatusFilter) && $showStatusFilter)
-                <div class="col-md-6 col-lg-3 mb-3">
-                    <label class="form-label">Status</label>
-                    <select class="form-select filter-control" id="status" name="status">
-                        <option value="">Semua Status</option>
-                        <option value="Ditugaskan">Ditugaskan</option>
-                        <option value="Selesai">Selesai</option>
-                    </select>
-                </div>
-                @endif
-
                 <!-- Tenggat Waktu -->
                 <div class="col-md-6 col-lg-3 mb-3">
                     <label class="form-label">Tenggat Waktu</label>
@@ -54,32 +42,26 @@
                     </select>
                 </div>
 
-                <!-- Target Inspection -->
+                <!-- Area Dropdown -->
                 <div class="col-md-6 col-lg-3 mb-3">
-                    <label class="form-label">Target Inspection</label>
-                    <select class="form-select filter-control" id="target_inspection" name="target_inspection">
-                        <option value="">Semua Target Inspection</option>
-                        <optgroup label="Area">
-                            <option value="1">Manufaktur</option>
-                            <option value="2">QC</option>
-                            <option value="3">Warehouse</option>
-                        </optgroup>
-                        <optgroup label="Station">
-                            <option value="4">LV Assembly</option>
-                            <option value="5">LV Box</option>
-                            <option value="6">LV Module</option>
-                            <option value="7">MV Assembly</option>
-                            <option value="8">Prefabrication</option>
-                            <option value="9">Packing</option>
-                            <option value="10">Tool Store</option>
-                            <option value="11">QC LV</option>
-                            <option value="12">QC MV</option>
-                            <option value="13">IQC</option>
-                        </optgroup>
+                    <label class="form-label">Area</label>
+                    <select class="form-select filter-control" id="area_id" name="area_id">
+                        <option value="">Semua Area</option>
+                        @foreach($areas as $area)
+                            <option value="{{ $area->id }}">{{ $area->name }}</option>
+                        @endforeach
                     </select>
                 </div>
-            </div>
-            
+
+                <!-- Station Dropdown - akan diisi dinamis berdasarkan area -->
+                <div class="col-md-6 col-lg-3 mb-3">
+                    <label class="form-label">Station</label>
+                    <select class="form-select filter-control" id="penanggung_jawab_id" name="penanggung_jawab_id">
+                        <option value="">Semua Station</option>
+                        <!-- Options will be populated dynamically based on selected area -->
+                    </select>
+                </div>
+                            
             <div class="d-flex justify-content-between mt-2">
                 <button type="button" class="btn btn-secondary" id="resetFilter">
                     <i class="fas fa-undo-alt me-1"></i>Reset

@@ -6,7 +6,7 @@
 <div class="container-fluid px-4">
     <h1 class="mt-4">Penyelesaian Laporan</h1>
     
-    <!-- Tampilkan detail masalah (Bagian ini tidak diubah) -->
+    <!-- Tampilkan detail masalah dengan struktur data baru -->
     <div class="card mb-4">
         <div class="card-header bg-secondary text-white">
             <h5 class="mb-0">Detail Masalah</h5>
@@ -14,31 +14,69 @@
         <div class="card-body">
             <div class="row">
                 <div class="col-md-4">
-                    <p class="fw-bold mb-1">Target Inspection:</p>
-                    <p>{{ $laporan->departemenSupervisor->departemen }}</p>
+                    <h6 class="fw-bold">Tanggal Laporan:</h6>
+                    <p>{{ $laporan->created_at->format('d/m/Y H:i') }}</p>
                 </div>
                 <div class="col-md-4">
-                    <p class="fw-bold mb-1">Kategori:</p>
+                    <h6 class="fw-bold">Area:</h6>
+                    <p>{{ $laporan->area->name ?? '-' }}</p>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="fw-bold">Station:</h6>
+                    <p>{{ $laporan->penanggungJawab->station ?? '-' }}</p>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-4">
+                    <h6 class="fw-bold">Status:</h6>
+                    <p>{{ $laporan->status }}</p>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="fw-bold">Kategori Masalah:</h6>
                     <p>{{ $laporan->kategori_masalah }}</p>
                 </div>
                 <div class="col-md-4">
-                    <p class="fw-bold mb-1">Tanggal Laporan:</p>
-                    <p>{{ $laporan->created_at->format('d/m/Y') }}</p>
+                    <h6 class="fw-bold">Tenggat Waktu:</h6>
+                    <p>{{ \Carbon\Carbon::parse($laporan->tenggat_waktu)->format('d/m/Y') }}</p>
                 </div>
             </div>
             <div class="row mt-2">
                 <div class="col-12">
-                    <p class="fw-bold mb-1">Deskripsi Masalah:</p>
-                    <div class="p-3 bg-light rounded" style="white-space: pre-wrap;">{{ $laporan->deskripsi_masalah }}</div>
+                    <h6 class="fw-bold">Penanggung Jawab:</h6>
+                    <p>
+                        @if($laporan->penanggungJawab)
+                            {{ $laporan->penanggungJawab->name }}
+                        @elseif($laporan->area)
+                            {{ implode(', ', $laporan->area->penanggungJawabs->pluck('name')->toArray()) }}
+                        @else
+                            -
+                        @endif
+                    </p>
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-12">
+                    <h6 class="fw-bold">Deskripsi Masalah:</h6>
+                    <p style="white-space: pre-line;">{{ $laporan->deskripsi_masalah }}</p>
                 </div>
             </div>
             @if(!empty($laporan->Foto) && is_array($laporan->Foto))
             <div class="row mt-3">
                 <div class="col-12">
-                    <p class="fw-bold mb-1">Foto Masalah:</p>
-                    <div class="d-flex flex-wrap gap-2">
+                    <h6 class="fw-bold">Foto Masalah:</h6>
+                    <div class="d-flex flex-wrap gap-2 mt-2">
                         @foreach($laporan->Foto as $foto)
-                            <img src="{{ asset('images/' . $foto) }}" alt="Foto Masalah" class="img-thumbnail" style="max-width: 150px; height: auto;">
+                            <div class="position-relative">
+                                <img 
+                                    src="{{ asset('images/' . $foto) }}" 
+                                    class="img-thumbnail cursor-pointer" 
+                                    style="height: 100px; object-fit: cover;"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalFotoFull"
+                                    data-photos="{{ json_encode(array_map(function($f) { return asset('images/' . $f); }, $laporan->Foto)) }}"
+                                    alt="Foto Masalah"
+                                >
+                            </div>
                         @endforeach
                     </div>
                 </div>
@@ -66,15 +104,11 @@
                 <div id="foto-preview-container" class="mt-2 d-flex flex-wrap gap-2"></div>
                 <button type="button" class="btn btn-secondary mt-2" id="openCameraBtn">Ambil Foto</button>
                 <div id="cameraContainer" style="display:none; margin-top:10px;">
-                    <video id="video" width="100%" autoplay style="border-radius:8px;"></video>
+                    <video id="video" autoplay playsinline style="width:100%; max-width:350px; border:1px solid #ccc; border-radius:8px;"></video>
                     <canvas id="canvas" style="display:none;"></canvas>
-                    <div class="mt-2 d-flex gap-2">
-                        <button type="button" class="btn btn-success" id="captureBtn">
-                            <i class="fas fa-camera me-1"></i>Gunakan Foto
-                        </button>
-                        <button type="button" class="btn btn-secondary" id="closeCameraBtn">
-                            <i class="fas fa-times me-1"></i>Tutup Kamera
-                        </button>
+                    <div class="mt-2">
+                        <button type="button" class="btn btn-success" id="captureBtn">Gunakan Foto</button>
+                        <button type="button" class="btn btn-danger" id="closeCameraBtn">Tutup Kamera</button>
                     </div>
                 </div>
             </div>
@@ -88,8 +122,8 @@
             <div class="mb-3">
                 <label for="status" class="form-label">Status:</label>
                 <select class="form-control @error('status') is-invalid @enderror" id="status" name="status" required>
-                    <option value="Ditugaskan" {{ $laporan->status == 'Ditugaskan' ? 'selected' : '' }}>Ditugaskan</option>
-                    <option value="Selesai" {{ $laporan->status == 'Selesai' ? 'selected' : '' }}>Selesai</option>
+                    <option value="Ditugaskan" {{ old('status', $laporan->status) == 'Ditugaskan' ? 'selected' : '' }}>Ditugaskan</option>
+                    <option value="Selesai" {{ old('status', $laporan->status) == 'Selesai' ? 'selected' : '' }}>Selesai</option>
                 </select>
                 @error('status')
                     <div class="invalid-feedback">{{ $message }}</div>
@@ -98,6 +132,29 @@
             <button type="submit" class="btn btn-primary mt-4">Simpan</button>
         </form>
     </div>
+</div>
+
+<!-- Modal Preview Foto Full -->
+<div class="modal fade" id="modalFotoFull" tabindex="-1" aria-labelledby="modalFotoFullLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content bg-transparent border-0">
+      <div class="modal-body text-center p-0">
+        <div id="photoCarousel" class="carousel slide">
+          <div class="carousel-inner">
+            <!-- Carousel items will be injected here -->
+          </div>
+          <button class="carousel-control-prev" type="button" data-bs-target="#photoCarousel" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+          </button>
+          <button class="carousel-control-next" type="button" data-bs-target="#photoCarousel" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 @if ($errors->any())
@@ -167,6 +224,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const statusSelect = document.getElementById('status');
     const tanggalInput = document.getElementById('Tanggal');
     const deskripsiInput = document.getElementById('deskripsi_penyelesaian');
+    const fotoInput = document.getElementById('Foto');
 
     function updateRequiredFields() {
         if (statusSelect.value === 'Selesai') {
@@ -180,15 +238,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     statusSelect.addEventListener('change', updateRequiredFields);
     updateRequiredFields(); // initial
-});
-</script>
-@endpush
-
-@push('scripts')
-<script>
-// Skrip kamera yang dimodifikasi untuk multi-foto tanpa batasan
-document.addEventListener('DOMContentLoaded', function () {
-    const fotoInput = document.getElementById('Foto');
+    
+    // Foto preview dan kamera
     const previewContainer = document.getElementById('foto-preview-container');
     const openCameraBtn = document.getElementById('openCameraBtn');
     const cameraContainer = document.getElementById('cameraContainer');
@@ -199,8 +250,6 @@ document.addEventListener('DOMContentLoaded', function () {
     
     let fileStore = [];
     let stream = null;
-    // Hapus batasan jumlah file
-    // const MAX_FILES = 5;
 
     if (!openCameraBtn) return;
 
@@ -211,11 +260,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     openCameraBtn.addEventListener('click', async function () {
-        // Hapus pengecekan jumlah file maksimum
-        // if (fileStore.length >= MAX_FILES) {
-        //     alert(`Anda sudah mencapai batas maksimal ${MAX_FILES} foto.`);
-        //     return;
-        // }
         cameraContainer.style.display = 'block';
         openCameraBtn.style.display = 'none';
         
@@ -243,12 +287,6 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     captureBtn.addEventListener('click', function () {
-        // Hapus pengecekan jumlah file maksimum
-        // if (fileStore.length >= MAX_FILES) {
-        //     alert(`Batas maksimal ${MAX_FILES} foto tercapai.`);
-        //     stopCamera();
-        //     return;
-        // }
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -256,31 +294,16 @@ document.addEventListener('DOMContentLoaded', function () {
             const newFile = new File([blob], `penyelesaian-${Date.now()}.jpg`, { type: 'image/jpeg' });
             addFiles([newFile]);
         }, 'image/jpeg', 0.95);
-        
-        // Hapus kondisional untuk menutup kamera
-        // if (fileStore.length + 1 >= MAX_FILES) stopCamera();
     });
 
     closeCameraBtn.addEventListener('click', stopCamera);
 
     function addFiles(newFiles, isReplacement = false) {
         let combined = isReplacement ? newFiles : [...fileStore, ...newFiles];
-        
-        // Hapus batasan jumlah file
-        // if (combined.length > MAX_FILES) {
-        //     alert(`Anda hanya dapat mengunggah maksimal ${MAX_FILES} foto.`);
-        //     combined = combined.slice(0, MAX_FILES);
-        // }
-        
         fileStore = combined;
         updateFileInput();
         renderPreviews();
-        
-        // Tombol kamera selalu tampil
         openCameraBtn.style.display = 'inline-block';
-        
-        // Hapus kondisional untuk menampilkan tombol kamera
-        // openCameraBtn.style.display = fileStore.length < MAX_FILES ? 'inline-block' : 'none';
     }
 
     function stopCamera() {
@@ -290,12 +313,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         video.srcObject = null;
         cameraContainer.style.display = 'none';
-        
-        // Tombol kamera selalu tampil
         openCameraBtn.style.display = 'inline-block';
-        
-        // Hapus kondisional untuk menampilkan tombol kamera
-        // if (fileStore.length < MAX_FILES) openCameraBtn.style.display = 'inline-block';
     }
 
     function renderPreviews() {
@@ -306,19 +324,13 @@ document.addEventListener('DOMContentLoaded', function () {
                 const wrapper = document.createElement('div');
                 wrapper.className = 'position-relative d-inline-block';
                 wrapper.innerHTML = `
-                    <img src="${e.target.result}" class="img-thumbnail" style="width: 100px; height: 100px; object-fit: cover;">
+                    <img src="${e.target.result}" class="img-thumbnail" style="width:100px; height:100px; object-fit:cover;">
                     <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 p-0 d-flex justify-content-center align-items-center" style="width:20px;height:20px;line-height:1;">&times;</button>
                 `;
                 wrapper.querySelector('button').onclick = () => {
                     fileStore.splice(index, 1);
                     updateFileInput();
                     renderPreviews();
-                    
-                    // Tombol kamera selalu tampil
-                    openCameraBtn.style.display = 'inline-block';
-                    
-                    // Hapus kondisional untuk menampilkan tombol kamera
-                    // if (fileStore.length < MAX_FILES) openCameraBtn.style.display = 'inline-block';
                 };
                 previewContainer.appendChild(wrapper);
             }
@@ -331,6 +343,32 @@ document.addEventListener('DOMContentLoaded', function () {
         fileStore.forEach(file => dataTransfer.items.add(file));
         fotoInput.files = dataTransfer.files;
     }
+    
+    // Modal untuk galeri foto masalah
+    document.querySelectorAll('img[data-bs-toggle="modal"][data-bs-target="#modalFotoFull"]').forEach(img => {
+        img.addEventListener('click', function() {
+            const photos = JSON.parse(this.getAttribute('data-photos'));
+            const carouselInner = document.querySelector('#photoCarousel .carousel-inner');
+            carouselInner.innerHTML = '';
+            
+            if (photos && Array.isArray(photos) && photos.length > 0) {
+                photos.forEach((photoUrl, index) => {
+                    const activeClass = index === 0 ? 'active' : '';
+                    carouselInner.innerHTML += `
+                        <div class="carousel-item ${activeClass}">
+                            <img src="${photoUrl}" class="d-block w-100 img-fluid rounded shadow" style="max-height:80vh; object-fit: contain;" alt="Foto Laporan">
+                        </div>
+                    `;
+                });
+            }
+            
+            // Tampilkan/sembunyikan tombol navigasi carousel
+            const prevNextButtons = document.querySelectorAll('#photoCarousel .carousel-control-prev, #photoCarousel .carousel-control-next');
+            prevNextButtons.forEach(btn => {
+                btn.style.display = photos && photos.length > 1 ? 'block' : 'none';
+            });
+        });
+    });
 });
 </script>
 @endpush

@@ -106,7 +106,7 @@
                 <th width="3%">No</th>
                 <th width="7%">Tanggal Laporan</th>
                 <th width="7%">Tanggal Selesai</th>
-                <th width="15%">Target Inspection</th>
+                <th width="15%">Area/Station</th>
                 <th width="13%">Kategori</th>
                 <th width="27%">Masalah</th>
                 <th width="27%">Penyelesaian</th>
@@ -124,8 +124,11 @@
                         -
                     @endif
                 </td>
-                <td>{{ $item->departemenSupervisor->departemen }}<br>
-                    <small>{{ $item->departemenSupervisor->supervisor }}</small>
+                <td>
+                    {{ $item->area->name ?? '-' }}
+                    @if($item->penanggungJawab)
+                    <br><small>{{ $item->penanggungJawab->station }} - {{ $item->penanggungJawab->name }}</small>
+                    @endif
                 </td>
                 <td>{{ $item->kategori_masalah }}</td>
                 <td class="deskripsi-cell">

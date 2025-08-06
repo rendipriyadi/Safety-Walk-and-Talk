@@ -5,71 +5,72 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\laporan;
 use App\Models\Penyelesaian;
-use App\Models\DepartemenSupervisor;
+use App\Models\DepartemenSupervisor; // Tetap pertahankan untuk backward compatibility
+use App\Models\Area; // Model baru
+use App\Models\PenanggungJawab; // Model baru
 use Yajra\DataTables\Facades\DataTables;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use App\Mail\LaporanDitugaskanSupervisor;
+use App\Mail\LaporanDieditSupervisor;
 use Illuminate\Support\Facades\Mail;
 
 class laporanController extends Controller
 {
     public function index()
     {
-        // Get all departments for filter
-        $departemens = DepartemenSupervisor::all();
+        // Get all areas for filter
+        $areas = Area::all();
         
-        return view('walkandtalk.sejarah', compact('departemens'));
+        return view('walkandtalk.sejarah', compact('areas'));
     }
 
     public function create()
     {
-        $departemens = DepartemenSupervisor::all();
-        return view('walkandtalk.laporan', compact('departemens'));
+        // Get all areas and their penanggung_jawab
+        $areas = Area::with('penanggungJawabs')->get();
+        return view('walkandtalk.laporan', compact('areas'));
     }
 
     public function store(Request $request)
     {
         $messages = [
-            'Foto.*.image' => 'Semua file yang diunggah harus berupa gambar.',
-            'Foto.*.mimes' => 'Format foto tidak valid. Gunakan: JPG, PNG, JPEG, GIF, SVG.',
-            'Foto.*.max' => 'Ukuran setiap foto tidak boleh lebih dari 2MB.',
-            // Hapus pesan untuk batasan jumlah foto
-            'departemen_supervisor_id.required' => 'Mohon pilih departemen.',
-            'kategori_masalah.required' => 'Mohon pilih kategori masalah.',
-            'deskripsi_masalah.required' => 'Mohon berikan deskripsi masalah.',
-            'tenggat_waktu.required' => 'Mohon tentukan tenggat waktu.',
+            'area_id.required' => 'Area harus dipilih.',
+            'kategori_masalah.required' => 'Kategori masalah harus dipilih.',
+            'deskripsi_masalah.required' => 'Deskripsi masalah harus diisi.',
+            'tenggat_waktu.required' => 'Tenggat waktu harus diisi.',
         ];
 
         $request->validate([
-            'Foto' => 'nullable|array', // Hapus max:5
-            'Foto.*' => 'image|mimes:jpg,png,jpeg,gif,svg|max:2048',
-            'departemen_supervisor_id' => 'required|exists:departemen_supervisors,id',
+            'area_id' => 'required|exists:areas,id',
+            'penanggung_jawab_id' => 'nullable|exists:penanggung_jawab,id',
             'kategori_masalah' => 'required|string',
             'deskripsi_masalah' => 'required|string',
             'tenggat_waktu' => 'required|date',
         ], $messages);
 
-
+        // Proses upload foto
         $fotoFileNames = [];
         if ($request->hasFile('Foto')) {
-            foreach ($request->file('Foto') as $file) {
-                $fileName = 'Foto-' . uniqid() . '.' . $file->extension();
-                $file->move(public_path('images'), $fileName);
+            foreach ($request->file('Foto') as $foto) {
+                $fileName = time() . '_' . $foto->getClientOriginalName();
+                $foto->move(public_path('images'), $fileName);
                 $fotoFileNames[] = $fileName;
             }
         }
 
+        // Buat laporan baru
         $laporan = laporan::create([
-            'Foto' => $fotoFileNames, // Langsung berikan array, model akan handle encoding
-            'departemen_supervisor_id' => $request->departemen_supervisor_id,
+            'area_id' => $request->area_id,
+            'penanggung_jawab_id' => $request->penanggung_jawab_id,
             'kategori_masalah' => $request->kategori_masalah,
             'deskripsi_masalah' => $request->deskripsi_masalah,
             'tenggat_waktu' => $request->tenggat_waktu,
             'status' => 'Ditugaskan',
+            'Foto' => count($fotoFileNames) > 0 ? $fotoFileNames : null,
         ]);
 
-        // Kirim email ke supervisor
+        // Kirim email ke penanggung jawab
         $this->sendSupervisorNotifications($laporan);
 
         // Redirect dengan pesan sukses
@@ -78,30 +79,24 @@ class laporanController extends Controller
 
     public function edit($id)
     {
-        $laporan = laporan::findOrFail($id);
-        $departemens = DepartemenSupervisor::all();
-        return view('walkandtalk.edit', compact('laporan', 'departemens'));
+        $laporan = laporan::with(['area', 'penanggungJawab'])->findOrFail($id);
+        $areas = Area::with('penanggungJawabs')->get();
+        return view('walkandtalk.edit', compact('laporan', 'areas'));
     }
 
     public function update(Request $request, $id)
     {
         $messages = [
-            'Foto.*.image' => 'Semua file yang diunggah harus berupa gambar.',
-            'Foto.*.mimes' => 'Format foto tidak valid. Gunakan: JPG, PNG, JPEG, GIF, SVG.',
-            'Foto.*.max' => 'Ukuran setiap foto tidak boleh lebih dari 2MB.',
-            'departemen_supervisor_id.required' => 'Mohon pilih departemen untuk menentukan penanggung jawab masalah.',
-            'departemen_supervisor_id.exists' => 'Departemen yang dipilih tidak valid. Silakan pilih dari daftar yang tersedia.',
-            'kategori_masalah.required' => 'Mohon pilih kategori masalah untuk klasifikasi yang tepat.',
-            'deskripsi_masalah.required' => 'Mohon berikan deskripsi masalah agar dapat dipahami dengan jelas.',
-            'tenggat_waktu.required' => 'Mohon tentukan tenggat waktu penyelesaian masalah.',
-            'tenggat_waktu.date' => 'Format tanggal tenggat waktu tidak valid. Gunakan format yang sesuai.',
-            'status.required' => 'Mohon pilih status terbaru dari laporan ini.'
+            'area_id.required' => 'Area harus dipilih.',
+            'kategori_masalah.required' => 'Kategori masalah harus dipilih.',
+            'deskripsi_masalah.required' => 'Deskripsi masalah harus diisi.',
+            'tenggat_waktu.required' => 'Tenggat waktu harus diisi.',
+            'status.required' => 'Status harus dipilih.',
         ];
 
         $request->validate([
-            'Foto' => 'nullable|array',
-            'Foto.*' => 'image|mimes:jpg,png,jpeg,gif,svg|max:2048',
-            'departemen_supervisor_id' => 'required|exists:departemen_supervisors,id',
+            'area_id' => 'required|exists:areas,id',
+            'penanggung_jawab_id' => 'nullable|exists:penanggung_jawab,id',
             'kategori_masalah' => 'required|string',
             'deskripsi_masalah' => 'required|string',
             'tenggat_waktu' => 'required|date',
@@ -113,23 +108,26 @@ class laporanController extends Controller
         
         // Simpan data awal sebelum perubahan
         $oldData = [
-            'departemen_supervisor_id' => $laporan->departemen_supervisor_id,
+            'area_id' => $laporan->area_id,
+            'penanggung_jawab_id' => $laporan->penanggung_jawab_id,
             'kategori_masalah' => $laporan->kategori_masalah,
             'deskripsi_masalah' => $laporan->deskripsi_masalah,
             'tenggat_waktu' => $laporan->tenggat_waktu,
             'status' => $laporan->status,
         ];
         
-        // Simpan nama departemen lama untuk perbandingan
-        $oldDepartemen = $laporan->departemenSupervisor ? $laporan->departemenSupervisor->departemen : '-';
+        // Simpan nama area lama untuk perbandingan
+        $oldArea = $laporan->area ? $laporan->area->name : '-';
+        $oldPenanggungJawab = $laporan->penanggungJawab ? $laporan->penanggungJawab->name : '-';
 
+        // Proses foto
         $existingPhotos = $request->input('existing_photos', []);
         $newlyUploadedPhotos = [];
 
         if ($request->hasFile('Foto')) {
-            foreach ($request->file('Foto') as $file) {
-                $fileName = 'foto_' . time() . '_' . uniqid() . '.' . $file->extension();
-                $file->move(public_path('images'), $fileName);
+            foreach ($request->file('Foto') as $foto) {
+                $fileName = time() . '_' . $foto->getClientOriginalName();
+                $foto->move(public_path('images'), $fileName);
                 $newlyUploadedPhotos[] = $fileName;
             }
         }
@@ -137,42 +135,45 @@ class laporanController extends Controller
         $allPhotos = array_merge($existingPhotos, $newlyUploadedPhotos);
         
         // Hapus file foto lama yang tidak ada di `existing_photos`
-        $oldPhotos = $laporan->Foto ?: []; // Model sudah cast ke array
+        $oldPhotos = $laporan->Foto ?: [];
         $photosToDelete = array_diff($oldPhotos, $existingPhotos);
         foreach ($photosToDelete as $photo) {
-            if (file_exists(public_path('images/' . $photo))) {
-                unlink(public_path('images/' . $photo));
+            $filePath = public_path('images/' . $photo);
+            if (file_exists($filePath)) {
+                unlink($filePath);
             }
         }
 
         // Perbarui data di database
         $laporan->update([
-            'Foto' => $allPhotos,
-            'departemen_supervisor_id' => $request->departemen_supervisor_id,
+            'area_id' => $request->area_id,
+            'penanggung_jawab_id' => $request->penanggung_jawab_id,
             'kategori_masalah' => $request->kategori_masalah,
             'deskripsi_masalah' => $request->deskripsi_masalah,
             'tenggat_waktu' => $request->tenggat_waktu,
             'status' => $request->status,
+            'Foto' => count($allPhotos) > 0 ? $allPhotos : null,
         ]);
         
         // Lacak perubahan yang terjadi
         $perubahan = $this->detectChanges($oldData, [
-            'departemen_supervisor_id' => $request->departemen_supervisor_id,
+            'area_id' => $request->area_id,
+            'penanggung_jawab_id' => $request->penanggung_jawab_id,
             'kategori_masalah' => $request->kategori_masalah,
             'deskripsi_masalah' => $request->deskripsi_masalah,
             'tenggat_waktu' => $request->tenggat_waktu,
             'status' => $request->status,
-        ], $oldDepartemen);
+        ], $oldArea, $oldPenanggungJawab);
         
         // Reload laporan untuk mendapatkan data relasi terbaru
-        $laporan = laporan::with('departemenSupervisor')->find($id);
+        $laporan = laporan::with(['area', 'penanggungJawab'])->find($id);
 
         // Kirim notifikasi perubahan jika ada perubahan
         if (!empty($perubahan)) {
             $this->sendEditNotifications($laporan, $perubahan);
         }
 
-        // Kirim notifikasi jika status ditugaskan (tetap pertahankan logika ini)
+        // Kirim notifikasi jika status ditugaskan
         if ($request->status == 'Ditugaskan') {
             $this->sendSupervisorNotifications($laporan);
         }
@@ -189,51 +190,43 @@ class laporanController extends Controller
             // Hapus file foto jika ada
             if (!empty($laporan->Foto) && is_array($laporan->Foto)) {
                 foreach ($laporan->Foto as $foto) {
-                    $filePath = public_path('images/' . $foto);
-                    if (file_exists($filePath)) {
-                        unlink($filePath);
+                    if (file_exists(public_path('images/' . $foto))) {
+                        unlink(public_path('images/' . $foto));
                     }
                 }
             }
             
-            // Hapus penyelesaian terkait jika ada
+            // Hapus juga penyelesaian dan foto-fotonya jika ada
             if ($laporan->penyelesaian) {
-                // Hapus file foto penyelesaian jika ada
-                if (!empty($laporan->penyelesaian->Foto) && is_array($laporan->penyelesaian->Foto)) {
-                    foreach ($laporan->penyelesaian->Foto as $foto) {
-                        $filePath = public_path('images/' . $foto);
-                        if (file_exists($filePath)) {
-                            unlink($filePath);
+                $penyelesaian = $laporan->penyelesaian;
+                if (!empty($penyelesaian->Foto) && is_array($penyelesaian->Foto)) {
+                    foreach ($penyelesaian->Foto as $foto) {
+                        if (file_exists(public_path('images/' . $foto))) {
+                            unlink(public_path('images/' . $foto));
                         }
                     }
                 }
-                
-                $laporan->penyelesaian->delete();
+                $penyelesaian->delete();
             }
             
             // Hapus laporan
             $laporan->delete();
             
+            // Tentukan URL kembali berdasarkan referer
             $referer = $request->input('ref', 'dashboard');
-            $message = 'Laporan berhasil dihapus.';
-            
-            if ($request->ajax()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => $message
-                ]);
-            }
-            
-            return redirect()->route($referer)->with('success', $message);
+            $message = ($referer == 'sejarah') 
+                ? 'Laporan berhasil dihapus dari riwayat.' 
+                : 'Laporan berhasil dihapus.';
+                
+            return response()->json([
+                'success' => true,
+                'message' => $message
+            ]);
         } catch (\Exception $e) {
-            if ($request->ajax()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Terjadi kesalahan: ' . $e->getMessage()
-                ], 500);
-            }
-            
-            return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal menghapus laporan. Error: ' . $e->getMessage()
+            ], 500);
         }
     }
 
@@ -244,40 +237,42 @@ class laporanController extends Controller
         $laporanDitugaskan = laporan::where('status', 'Ditugaskan')->count();
         $laporanSelesai = laporan::where('status', 'Selesai')->count();
 
-        // Get all departments for filter
-        $departemens = DepartemenSupervisor::all();
+        // Get all areas for filter
+        $areas = Area::all();
 
         return view('walkandtalk.dashboard', compact(
             'totalLaporan',
-            'laporanDitugaskan',
+            'laporanDitugaskan', 
             'laporanSelesai',
-            'departemens'
+            'areas'
         ));
     }
 
     public function tindakan($id)
     {
-        $laporan = laporan::findOrFail($id);
+        $laporan = laporan::with(['area', 'penanggungJawab'])->findOrFail($id);
         return view('walkandtalk.tindakan', compact('laporan'));
     }
 
     public function storeTindakan(Request $request, $id)
     {
         $rules = [
-            'status' => 'required|in:Ditugaskan,Selesai'
+            'status' => 'required|string|in:Ditugaskan,Selesai'
         ];
 
         $messages = [
-            'status.required' => 'Status laporan harus dipilih.',
-            'status.in' => 'Status harus Ditugaskan atau Selesai.'
+            'status.required' => 'Status harus dipilih.',
+            'status.in' => 'Status harus salah satu dari: Ditugaskan, Selesai.'
         ];
 
         if ($request->status === 'Selesai') {
             $rules['Tanggal'] = 'required|date';
             $rules['deskripsi_penyelesaian'] = 'required|string';
+            $rules['Foto'] = 'nullable|array';
+            $rules['Foto.*'] = 'image|mimes:jpg,png,jpeg,gif,svg|max:2048';
             
-            $messages['Tanggal.required'] = 'Tanggal penyelesaian harus diisi untuk status Selesai.';
-            $messages['deskripsi_penyelesaian.required'] = 'Deskripsi penyelesaian harus diisi untuk status Selesai.';
+            $messages['Tanggal.required'] = 'Tanggal penyelesaian harus diisi.';
+            $messages['deskripsi_penyelesaian.required' ]= 'Deskripsi penyelesaian harus diisi.';
         }
 
         $request->validate($rules, $messages);
@@ -285,31 +280,24 @@ class laporanController extends Controller
         $laporan = laporan::findOrFail($id);
         
         if ($request->status === 'Selesai') {
-            // Proses untuk status Selesai
             $fotoFileNames = [];
             if ($request->hasFile('Foto')) {
                 foreach ($request->file('Foto') as $file) {
-                    $fileName = 'Foto-' . uniqid() . '.' . $file->extension();
+                    $fileName = time() . '-' . $file->getClientOriginalName();
                     $file->move(public_path('images'), $fileName);
                     $fotoFileNames[] = $fileName;
                 }
             }
-            
-            // Buat atau update record penyelesaian
-            if ($laporan->penyelesaian) {
-                $laporan->penyelesaian->update([
+
+            // Buat atau perbarui record penyelesaian
+            $penyelesaian = Penyelesaian::updateOrCreate(
+                ['laporan_id' => $laporan->id],
+                [
                     'Tanggal' => $request->Tanggal,
                     'Foto' => $fotoFileNames,
-                    'deskripsi_penyelesaian' => $request->deskripsi_penyelesaian,
-                ]);
-            } else {
-                Penyelesaian::create([
-                    'laporan_id' => $laporan->id,
-                    'Tanggal' => $request->Tanggal,
-                    'Foto' => $fotoFileNames,
-                    'deskripsi_penyelesaian' => $request->deskripsi_penyelesaian,
-                ]);
-            }
+                    'deskripsi_penyelesaian' => $request->deskripsi_penyelesaian
+                ]
+            );
         }
 
         $laporan->update(['status' => $request->status]);
@@ -319,137 +307,202 @@ class laporanController extends Controller
 
     public function dashboardDatatables(Request $request)
     {
-        $query = laporan::with(['departemenSupervisor', 'penyelesaian'])
-            ->where('status', '!=', 'Selesai');
-
+        // Inisialisasi query dengan filter default status 'Ditugaskan'
+        $query = laporan::with(['area', 'penanggungJawab', 'penyelesaian'])
+            ->where('status', 'Ditugaskan'); // Filter default untuk Dashboard
+        
+        // Terapkan filter tambahan dari request
         $query = $this->applyFilters($request, $query);
 
         return DataTables::of($query)
             ->addIndexColumn()
-            ->addColumn('foto', function ($row) {
-                $photos = $row->Foto; // Ini sudah array karena casting di model
-                if (!empty($photos) && is_array($photos)) {
-                    $firstPhotoUrl = asset('images/' . $photos[0]);
-                    $photoUrls = array_map(function($photo) {
-                        return asset('images/' . $photo);
-                    }, $photos);
-                    $photosJson = htmlspecialchars(json_encode($photoUrls), ENT_QUOTES, 'UTF-8');
-
-                    return '<img src="' . $firstPhotoUrl . '" alt="Foto Laporan" class="img-thumbnail" style="width: 100px; height: 100px; object-fit: cover; cursor:pointer;" data-bs-toggle="modal" data-bs-target="#modalFotoFull" data-photos=\'' . $photosJson . '\'>';
+            ->editColumn('Tanggal', function ($laporan) {
+                return Carbon::parse($laporan->created_at)->format('d/m/Y');
+            })
+            ->addColumn('foto', function ($laporan) {
+                // Kode yang sudah ada untuk menampilkan foto
+                if (!empty($laporan->Foto) && is_array($laporan->Foto)) {
+                    $foto = $laporan->Foto[0];
+                    $fotoPath = asset('images/' . $foto);
+                    $photoUrls = [];
+                    foreach ($laporan->Foto as $foto) {
+                        $photoUrls[] = asset('images/' . $foto);
+                    }
+                    $photoData = json_encode($photoUrls);
+                    return '<img src="' . $fotoPath . '" alt="Foto Masalah" class="img-thumbnail" style="width: 80px; height: 80px; object-fit: cover; cursor: pointer;" data-bs-toggle="modal" data-bs-target="#modalFotoFull" data-photos=\'' . $photoData . '\'>';
                 }
-                return '<img src="' . asset('images/nophoto.jpg') . '" alt="Foto tidak tersedia" class="img-thumbnail" style="width: 100px; height: 100px; object-fit: cover;">';
+                return '<span class="badge bg-secondary">Tidak ada foto</span>';
             })
-            ->addColumn('departemen', function ($row) {
-                return $row->departemenSupervisor->departemen ?? '-';
+            ->addColumn('departemen', function ($laporan) {
+                // Menggunakan struktur baru (area & penanggung_jawab)
+                $html = '';
+                if ($laporan->area) {
+                    $html .= '<span class="fw-bold">' . $laporan->area->name . '</span>';
+                    if ($laporan->penanggungJawab) {
+                        $html .= '<br><small>' . $laporan->penanggungJawab->station . '</small>';
+                    }
+                }
+                return $html;
             })
-            ->editColumn('Tanggal', function ($row) {
-                return $row->created_at ? $row->created_at->format('Y-m-d H:i:s') : '';
+            ->addColumn('deskripsi_masalah', function ($laporan) {
+                $description = $laporan->deskripsi_masalah;
+                if (strlen($description) > 100) {
+                    $trimmedText = substr($description, 0, 100) . '...';
+                    return '<div class="text-truncate-custom">' . $trimmedText . 
+                        '<br><a href="#" class="view-description" data-description="' . htmlspecialchars($description) . 
+                        '">Lihat Selengkapnya</a></div>';
+                }
+                return $description;
             })
-            ->addColumn('status', function ($row) {
-                $class = 'bg-secondary';
-                if ($row->status == 'Ditugaskan') $class = 'bg-warning text-dark';
-                if ($row->status == 'Proses') $class = 'bg-primary';
-                if ($row->status == 'Selesai') $class = 'bg-success';
-                return '<span class="badge ' . $class . '">' . $row->status . '</span>';
+            ->addColumn('tenggat_waktu', function ($laporan) {
+                return Carbon::parse($laporan->tenggat_waktu)->format('d/m/Y');
             })
-            ->addColumn('penyelesaian', function ($row) {
-                return '<a href="' . route('laporan.tindakan', $row->id) . '" class="btn btn-purple btn-sm">Tindakan</a>';
+            ->addColumn('status', function ($laporan) {
+                if ($laporan->status == 'Ditugaskan') {
+                    return '<span class="badge bg-warning">Ditugaskan</span>';
+                } else if ($laporan->status == 'Selesai') {
+                    return '<span class="badge bg-success">Selesai</span>';
+                }
+                return '<span class="badge bg-secondary">' . $laporan->status . '</span>';
             })
-            ->addColumn('aksi', function ($row) {
-                $editBtn = '<a href="/edit' . $row->id . '" class="btn btn-sm btn-warning me-1" title="Edit"><i class="fas fa-edit"></i></a>';
-                $deleteBtn = '<button type="button" class="btn btn-sm btn-danger delete-btn" data-id="' . $row->id . '" data-delete-url="/laporan/' . $row->id . '/delete" data-return-url="' . url()->current() . '" title="Hapus"><i class="fas fa-trash"></i></button>';
-                return $editBtn . $deleteBtn;
+            ->addColumn('penyelesaian', function ($laporan) {
+                if ($laporan->penyelesaian) {
+                    return '<button class="btn btn-sm btn-info lihat-penyelesaian-btn" data-bs-toggle="modal" data-bs-target="#modalPenyelesaian" data-id="' . $laporan->id . '"><i class="fas fa-eye"></i> Lihat</button>';
+                }
+                return '<a href="' . route('laporan.tindakan', $laporan->id) . '" class="btn btn-sm btn-primary"><i class="fas fa-tasks"></i> Tindakan</a>';
             })
-            ->rawColumns(['foto', 'departemen', 'status', 'penyelesaian', 'aksi'])
+            ->addColumn('aksi', function ($laporan) {
+                $editBtn = '<a href="' . route('index.edit', $laporan->id) . '" class="btn btn-sm btn-warning me-1" title="Edit"><i class="fas fa-edit"></i></a>';
+                $deleteBtn = '<button type="button" class="btn btn-sm btn-danger delete-btn" data-id="' . $laporan->id . '" data-delete-url="' . route('laporan.destroy', $laporan->id) . '" data-return-url="' . url()->current() . '" title="Hapus"><i class="fas fa-trash"></i></button>';
+                
+                return '<div class="d-flex justify-content-center">' . $editBtn . $deleteBtn . '</div>';
+            })
+            ->rawColumns(['foto', 'departemen', 'deskripsi_masalah', 'status', 'penyelesaian', 'aksi'])
             ->make(true);
     }
 
     public function sejarahDatatables(Request $request)
     {
-        $query = laporan::with(['departemenSupervisor', 'penyelesaian'])
-            ->where('status', 'Selesai');
+        // Inisialisasi query dengan filter default status 'Selesai'
+        $query = laporan::with(['area', 'penanggungJawab', 'penyelesaian'])
+            ->where('status', 'Selesai'); // Filter default untuk halaman Sejarah
         
+        // Terapkan filter tambahan dari request
         $query = $this->applyFilters($request, $query);
 
         return DataTables::of($query)
             ->addIndexColumn()
-            ->addColumn('foto', function ($row) {
-                $photos = $row->Foto; // Ini sudah array karena casting di model
-                if (!empty($photos) && is_array($photos)) {
-                    $firstPhotoUrl = asset('images/' . $photos[0]);
-                    $photoUrls = array_map(function($photo) {
-                        return asset('images/' . $photo);
-                    }, $photos);
-                    $photosJson = htmlspecialchars(json_encode($photoUrls), ENT_QUOTES, 'UTF-8');
-
-                    return '<img src="' . $firstPhotoUrl . '" alt="Foto Laporan" class="img-thumbnail" style="width: 100px; height: 100px; object-fit: cover; cursor:pointer;" data-bs-toggle="modal" data-bs-target="#modalFotoFull" data-photos=\'' . $photosJson . '\'>';
+            ->editColumn('Tanggal', function ($laporan) {
+                return Carbon::parse($laporan->created_at)->format('d/m/Y');
+            })
+            ->addColumn('foto', function ($laporan) {
+                // Kode yang sudah ada untuk menampilkan foto
+                if (!empty($laporan->Foto) && is_array($laporan->Foto)) {
+                    $foto = $laporan->Foto[0];
+                    $fotoPath = asset('images/' . $foto);
+                    $photoUrls = [];
+                    foreach ($laporan->Foto as $foto) {
+                        $photoUrls[] = asset('images/' . $foto);
+                    }
+                    $photoData = json_encode($photoUrls);
+                    return '<img src="' . $fotoPath . '" alt="Foto Masalah" class="img-thumbnail" style="width: 80px; height: 80px; object-fit: cover; cursor: pointer;" data-bs-toggle="modal" data-bs-target="#modalFotoFull" data-photos=\'' . $photoData . '\'>';
                 }
-                return '<img src="' . asset('images/nophoto.jpg') . '" alt="Foto tidak tersedia" class="img-thumbnail" style="width: 100px; height: 100px; object-fit: cover;">';
+                return '<span class="badge bg-secondary">Tidak ada foto</span>';
             })
-            ->editColumn('Tanggal', function ($row) {
-                return $row->created_at ? $row->created_at->format('Y-m-d H:i:s') : '';
-            })
-            ->addColumn('departemen', function ($row) {
-                return $row->departemenSupervisor->departemen ?? '-';
-            })
-            ->addColumn('status', function ($row) {
-                $class = 'bg-secondary';
-                if ($row->status == 'Selesai') {
-                    $class = 'bg-success';
+            ->addColumn('departemen', function ($laporan) {
+                // Menggunakan struktur baru (area & penanggung_jawab)
+                $html = '';
+                if ($laporan->area) {
+                    $html .= '<span class="fw-bold">' . $laporan->area->name . '</span>';
+                    if ($laporan->penanggungJawab) {
+                        $html .= '<br><small>' . $laporan->penanggungJawab->station . '</small>';
+                    }
                 }
-                return '<span class="badge ' . $class . '">' . $row->status . '</span>';
+                return $html;
             })
-            ->addColumn('penyelesaian', function ($row) {
-                if ($row->penyelesaian) {
-                    return '<button type="button" class="btn btn-info btn-sm lihat-penyelesaian-btn" data-id="' . $row->id . '" data-bs-toggle="modal" data-bs-target="#modalPenyelesaian">Lihat</button>';
+            ->addColumn('deskripsi_masalah', function ($laporan) {
+                $description = $laporan->deskripsi_masalah;
+                if (strlen($description) > 100) {
+                    $trimmedText = substr($description, 0, 100) . '...';
+                    return '<div class="text-truncate-custom">' . $trimmedText . 
+                        '<br><a href="#" class="view-description" data-description="' . htmlspecialchars($description) . 
+                        '">Lihat Selengkapnya</a></div>';
                 }
-                return '-';
+                return $description;
             })
-            ->addColumn('aksi', function ($row) {
-                $editBtn = '<a href="' . route('laporan.edit', $row->id) . '" class="btn btn-sm btn-warning me-1" title="Edit"><i class="fas fa-edit"></i></a>';
-                $deleteBtn = '<button type="button" class="btn btn-sm btn-danger delete-btn" data-id="' . $row->id . '" data-delete-url="' . route('laporan.destroy', ['id' => $row->id, 'ref' => 'sejarah']) . '" title="Hapus"><i class="fas fa-trash"></i></button>';
-                return $editBtn . $deleteBtn;
+            ->addColumn('tenggat_waktu', function ($laporan) {
+                return Carbon::parse($laporan->tenggat_waktu)->format('d/m/Y');
             })
-            ->rawColumns(['foto', 'status', 'penyelesaian', 'aksi'])
+            ->addColumn('status', function ($laporan) {
+                if ($laporan->status == 'Ditugaskan') {
+                    return '<span class="badge bg-warning">Ditugaskan</span>';
+                } else if ($laporan->status == 'Selesai') {
+                    return '<span class="badge bg-success">Selesai</span>';
+                }
+                return '<span class="badge bg-secondary">' . $laporan->status . '</span>';
+            })
+            ->addColumn('penyelesaian', function ($laporan) {
+                if ($laporan->penyelesaian) {
+                    return '<button class="btn btn-sm btn-info lihat-penyelesaian-btn" data-bs-toggle="modal" data-bs-target="#modalPenyelesaian" data-id="' . $laporan->id . '"><i class="fas fa-eye"></i> Lihat</button>';
+                }
+                return '<a href="' . route('laporan.tindakan', $laporan->id) . '" class="btn btn-sm btn-primary"><i class="fas fa-tasks"></i> Tindakan</a>';
+            })
+            ->addColumn('aksi', function ($laporan) {
+                $editBtn = '<a href="' . route('index.edit', $laporan->id) . '" class="btn btn-sm btn-warning me-1" title="Edit"><i class="fas fa-edit"></i></a>';
+                $deleteBtn = '<button type="button" class="btn btn-sm btn-danger delete-btn" data-id="' . $laporan->id . '" data-delete-url="' . route('laporan.destroy', $laporan->id) . '" data-return-url="' . url()->current() . '" title="Hapus"><i class="fas fa-trash"></i></button>';
+                
+                return '<div class="d-flex justify-content-center">' . $editBtn . $deleteBtn . '</div>';
+            })
+            ->rawColumns(['foto', 'departemen', 'deskripsi_masalah', 'status', 'penyelesaian', 'aksi'])
             ->make(true);
     }
 
     public function getSupervisor($id)
     {
-        $departemen = DepartemenSupervisor::find($id);
+        // Cast $id ke integer untuk memastikan perbandingan numerik yang benar
+        $id = (int)$id;
         
-        if (!$departemen) {
+        // Check if this is an area or penanggung_jawab
+        if ($id <= 3) { // IDs 1-3 are areas
+            $area = Area::with('penanggungJawabs')->find($id);
+            
+            if (!$area) {
+                return response()->json([
+                    'error' => 'Area tidak ditemukan'
+                ], 404);
+            }
+            
+            // Return all penanggung jawab names for this area
+            $supervisorNames = $area->penanggungJawabs->pluck('name')->toArray();
             return response()->json([
-                'supervisor' => '-',
-                'is_group' => false,
-                'group_members' => []
+                'group_members' => $supervisorNames
+            ]);
+        } else {
+            // This is a specific penanggung_jawab
+            $penanggungJawab = PenanggungJawab::find($id);
+            
+            if (!$penanggungJawab) {
+                return response()->json([
+                    'error' => 'Penanggung jawab tidak ditemukan'
+                ], 404);
+            }
+            
+            // Return only this specific penanggung_jawab name
+            return response()->json([
+                'group_members' => [$penanggungJawab->name]
             ]);
         }
-        
-        if ($departemen->is_group) {
-            // Untuk departemen grup (seperti Manufaktur, LV, QC), tampilkan daftar group_members
-            if (!empty($departemen->group_members) && is_array($departemen->group_members)) {
-                $supervisorList = implode(', ', $departemen->group_members);
-                return response()->json([
-                    'supervisor' => $supervisorList,
-                    'is_group' => true,
-                    'group_members' => $departemen->group_members
-                ]);
-            }
-        }
-        
-        return response()->json([
-            'supervisor' => $departemen->supervisor,
-            'is_group' => false,
-            'group_members' => []
-        ]);
     }
 
     public function getPenyelesaian($id)
     {
-        $laporan = \App\Models\laporan::with('penyelesaian')->find($id);
+        $laporan = laporan::with('penyelesaian')->find($id);
+        
         if (!$laporan || !$laporan->penyelesaian) {
-            return response()->json(['success' => false, 'message' => 'Data penyelesaian tidak ditemukan.']);
+            return response()->json([
+                'success' => false,
+                'message' => 'Data penyelesaian tidak ditemukan.'
+            ]);
         }
 
         $penyelesaian = $laporan->penyelesaian;
@@ -463,129 +516,65 @@ class laporanController extends Controller
 
         return response()->json([
             'success' => true,
-            'Tanggal' => $penyelesaian->Tanggal ? Carbon::parse($penyelesaian->Tanggal)->format('d F Y') : 'N/A',
-            'deskripsi_penyelesaian' => $penyelesaian->deskripsi_penyelesaian,
-            'Foto' => $fotoUrls, // Kirim sebagai array URL yang sudah benar
+            'Foto' => $fotoUrls,
+            'Tanggal' => $penyelesaian->Tanggal ? Carbon::parse($penyelesaian->Tanggal)->format('d/m/Y') : null,
+            'deskripsi_penyelesaian' => $penyelesaian->deskripsi_penyelesaian
         ]);
     }
 
-    // Tambahkan method baru
+    // Download sejarah laporan
     public function downloadSejarah(Request $request)
     {
         try {
-            // Buat query dasar
-            $query = laporan::with(['departemenSupervisor', 'penyelesaian'])
-                      ->where('status', 'Selesai');
-        
-            // Terapkan filter jika ada
-            if ($request->filled('start_date') && $request->filled('end_date')) {
-                $query->whereBetween('created_at', [
-                    $request->start_date . ' 00:00:00',
-                    $request->end_date . ' 23:59:59'
-                ]);
-            }
-        
-            if ($request->filled('departemen')) {
-                $query->where('departemen_supervisor_id', $request->departemen);
-            }
-        
-            if ($request->filled('kategori')) {
-                $query->where('kategori_masalah', $request->kategori);
-            }
-        
-            if ($request->filled('tenggat_bulan')) {
-                $query->whereMonth('tenggat_waktu', $request->tenggat_bulan);
-            }
-        
-            // Ambil data laporan
+            $query = laporan::with(['area', 'penanggungJawab', 'penyelesaian'])
+                ->where('status', 'Selesai');
+            
+            // Terapkan filter
+            $query = $this->applyFilters($request, $query);
+            
             $laporan = $query->orderBy('created_at', 'desc')->get();
-        
-            // Jika tidak ada data, tampilkan pesan
-            if ($laporan->isEmpty()) {
-                return redirect()->back()->with('error', 'Tidak ada data laporan selesai yang sesuai dengan filter.');
-            }
-        
-            // Proses foto laporan - pastikan semua path valid
+            
+            // Siapkan data foto valid
             foreach ($laporan as $item) {
-                // Proses foto laporan
-                $validPhotos = [];
-                if ($item->Foto && is_array($item->Foto)) {
-                    foreach ($item->Foto as $index => $foto) {
-                        $photoPath = public_path('images/' . $foto);
-                        if (file_exists($photoPath)) {
-                            $validPhotos[] = $foto;
+                $item->validPhotos = [];
+                if (!empty($item->Foto) && is_array($item->Foto)) {
+                    foreach ($item->Foto as $foto) {
+                        if (file_exists(public_path('images/' . $foto))) {
+                            $item->validPhotos[] = $foto;
                         }
                     }
                 }
-                $item->validPhotos = $validPhotos;
                 
-                // Proses foto penyelesaian
-                $validSolutionPhotos = [];
-                if ($item->penyelesaian && $item->penyelesaian->Foto && is_array($item->penyelesaian->Foto)) {
-                    foreach ($item->penyelesaian->Foto as $foto) {
-                        $photoPath = public_path('images/' . $foto);
-                        if (file_exists($photoPath)) {
-                            $validSolutionPhotos[] = $foto;
+                if ($item->penyelesaian) {
+                    $item->penyelesaian->validPhotos = [];
+                    if (!empty($item->penyelesaian->Foto) && is_array($item->penyelesaian->Foto)) {
+                        foreach ($item->penyelesaian->Foto as $foto) {
+                            if (file_exists(public_path('images/' . $foto))) {
+                                $item->penyelesaian->validPhotos[] = $foto;
+                            }
                         }
                     }
                 }
-                if ($item->penyelesaian) {
-                    $item->penyelesaian->validPhotos = $validSolutionPhotos;
-                }
             }
             
-            // Tentukan periode untuk nama file
+            // Format periode untuk judul laporan
+            $periode = '';
             if ($request->filled('start_date') && $request->filled('end_date')) {
-                $startFormatted = Carbon::parse($request->start_date)->format('d-m-Y');
-                $endFormatted = Carbon::parse($request->end_date)->format('d-m-Y');
-                // Gunakan 's/d' untuk tampilan di dalam PDF
-                $periode = $startFormatted . ' s/d ' . $endFormatted;
-                // Gunakan '_sd_' untuk nama file (hindari karakter ilegal)
-                $periodeFileName = $startFormatted . '_sd_' . $endFormatted;
+                $startDate = Carbon::parse($request->start_date)->format('d/m/Y');
+                $endDate = Carbon::parse($request->end_date)->format('d/m/Y');
+                $periode = $startDate . ' - ' . $endDate;
             } else {
-                $periode = Carbon::now()->format('d-m-Y');
-                $periodeFileName = $periode;
+                $periode = 'Semua Waktu';
             }
-        
-            // Deteksi jika request berasal dari perangkat mobile
-            $userAgent = $request->header('User-Agent');
-            $isMobile = preg_match('/(android|bb\d+|meego).+mobile|avantgo|bada\/|blackberry|blazer|compal|elaine|fennec|hiptop|iemobile|ip(hone|od)|iris|kindle|lge |maemo|midp|mmp|mobile.+firefox|netfront|opera m(ob|in)i|palm( os)?|phone|p(ixi|re)\/|plucker|pocket|psp|series(4|6)0|symbian|treo|up\.(browser|link)|vodafone|wap|windows ce|xda|xiino/i', $userAgent) || preg_match('/1207|6310|6590|3gso|4thp|50[1-6]i|770s|802s|a wa|abac|ac(er|oo|s\-)|ai(ko|rn)|al(av|ca|co)|amoi|an(ex|ny|yw)|aptu|ar(ch|go)|as(te|us)|attw|au(di|\-m|r |s )|avan|be(ck|ll|nq)|bi(lb|rd)|bl(ac|az)|br(e|v)w|bumb|bw\-(n|u)|c55\/|capi|ccwa|cdm\-|cell|chtm|cldc|cmd\-|co(mp|nd)|craw|da(it|ll|ng)|dbte|dc\-s|devi|dica|dmob|do(c|p)o|ds(12|\-d)|el(49|ai)|em(l2|ul)|er(ic|k0)|esl8|ez([4-7]0|os|wa|ze)|fetc|fly(\-|_)|g1 u|g560|gene|gf\-5|g\-mo|go(\.w|od)|gr(ad|un)|haie|hcit|hd\-(m|p|t)|hei\-|hi(pt|ta)|hp( i|ip)|hs\-c|ht(c(\-| |_|a|g|p|s|t)|tp)|hu(aw|tc)|i\-(20|go|ma)|i230|iac( |\-|\/)|ibro|idea|ig01|ikom|im1k|inno|ipaq|iris|ja(t|v)a|jbro|jemu|jigs|kddi|keji|kgt( |\/)|klon|kpt |kwc\-|kyo(c|k)|le(no|xi)|lg( g|\/(k|l|u)|50|54|\-[a-w])|libw|lynx|m1\-w|m3ga|m50\/|ma(te|ui|xo)|mc(01|21|ca)|m\-cr|me(rc|ri)|mi(o8|oa|ts)|mmef|mo(01|02|bi|de|do|t(\-| |o|v)|zz)|mt(50|p1|v )|mwbp|mywa|n10[0-2]|n20[2-3]|n30(0|2)|n50(0|2|5)|n7(0(0|1)|10)|ne((c|m)\-|on|tf|wf|wg|wt)|nok(6|i)|nzph|o2im|op(ti|wv)|oran|owg1|p800|pan(a|d|t)|pdxg|pg(13|\-([1-8]|c))|phil|pire|pl(ay|uc)|pn\-2|po(ck|rt|se)|prox|psio|pt\-g|qa\-a|qc(07|12|21|32|60|\-[2-7]|i\-)|qtek|r380|r600|raks|rim9|ro(ve|zo)|s55\/|sa(ge|ma|mm|ms|ny|va)|sc(01|h\-|oo|p\-)|sdk\/|se(c(\-|0|1)|47|mc|nd|ri)|sgh\-|shar|sie(\-|m)|sk\-0|sl(45|id)|sm(al|ar|b3|it|t5)|so(ft|ny)|sp(01|h\-|v\-|v )|sy(01|mb)|t2(18|50)|t6(00|10|18)|ta(gt|lk)|tcl\-|tdg\-|tel(i|m)|tim\-|t\-mo|to(pl|sh)|ts(70|m\-|m3|m5)|tx\-9|up(\.b|g1|si)|utst|v400|v750|veri|vi(rg|te)|vk(40|5[0-3]|\-v)|vm40|voda|vulc|vx(52|53|60|61|70|80|81|83|85|98)|w3c(\-| )|webc|whit|wi(g |nc|nw)|wmlb|wonu|x700|yas\-|your|zeto|zte\-/i', substr($userAgent, 0, 4));
-        
-            // Pilih template berdasarkan device
-            $template = $isMobile ? 'walkandtalk.pdf.laporan-selesai-mobile' : 'walkandtalk.pdf.laporan-selesai';
             
-            // Buat PDF dengan memastikan path disalve
-            $pdf = PDF::loadView($template, compact('laporan', 'periode'));
-            
-            // Set opsi PDF untuk memastikan gambar bisa ditampilkan
-            $pdf->setOptions([
-                'isRemoteEnabled' => true, 
-                'isHtml5ParserEnabled' => true,
-                'isPhpEnabled' => true,
-                'chroot' => public_path(),
-                'defaultFont' => 'sans-serif',
-                'dpi' => 120,
-                'debugCss' => false,
-                'enable_php' => true,
-                'enable_javascript' => true,
-                'images' => true,
+            $pdf = PDF::loadView('walkandtalk.pdf.laporan-selesai', [
+                'laporan' => $laporan,
+                'periode' => $periode
             ]);
-        
-            if ($isMobile) {
-                $pdf->setPaper('a4', 'portrait');
-            } else {
-                $pdf->setPaper('a4', 'landscape');
-            }
             
-            // Download file dengan nama yang sudah dimodifikasi
-            return $pdf->download('Laporan_Safety_Walk_and_Talk_' . $periodeFileName . '.pdf');
-        
+            return $pdf->download('Laporan-Safety-Walk-and-Talk-' . date('Y-m-d') . '.pdf');
         } catch (\Exception $e) {
-            // Log error untuk debugging
-            \Log::error('PDF Download Error: ' . $e->getMessage());
-            \Log::error($e->getTraceAsString());
-            
-            return redirect()->back()->with('error', 'Terjadi kesalahan saat mengunduh laporan: ' . $e->getMessage());
+            return back()->with('error', 'Gagal mengunduh laporan: ' . $e->getMessage());
         }
     }
 
@@ -599,9 +588,14 @@ class laporanController extends Controller
             $query->whereBetween('created_at', [$startDate, $endDate]);
         }
         
-        // Filter departemen
-        if ($request->filled('departemen')) {
-            $query->where('departemen_supervisor_id', $request->departemen);
+        // Filter area
+        if ($request->filled('area_id')) {
+            $query->where('area_id', $request->area_id);
+        }
+        
+        // Filter penanggung jawab / station
+        if ($request->filled('penanggung_jawab_id')) {
+            $query->where('penanggung_jawab_id', $request->penanggung_jawab_id);
         }
         
         // Filter kategori masalah
@@ -609,8 +603,9 @@ class laporanController extends Controller
             $query->where('kategori_masalah', $request->kategori);
         }
         
-        // Filter status (hanya pada dashboard)
+        // Filter status (hanya jika secara eksplisit diminta dari form filter)
         if ($request->filled('status')) {
+            // Override filter default jika pengguna secara eksplisit memilih filter status
             $query->where('status', $request->status);
         }
         
@@ -624,37 +619,38 @@ class laporanController extends Controller
     }
 
     /**
-     * Helper method to send notifications to supervisors
+     * Helper method to send notifications to penanggung jawab
      */
     private function sendSupervisorNotifications($laporan)
     {
-        $supervisor = $laporan->departemenSupervisor;
-        if (!$supervisor) {
-            return;
-        }
-
-        if ($supervisor->is_group) {
-            // Send emails to all supervisors in the group
-            foreach ($supervisor->group_members as $member) {
-                if (!empty($member['email'])) {
-                    try {
-                        Mail::to($member['email'])->send(new LaporanDitugaskanSupervisor($laporan));
-                    } catch (\Exception $e) {
-                        // Log error if email fails
-                        \Log::error("Failed to send notification email to {$member['email']}: " . $e->getMessage());
+        try {
+            $laporan = laporan::with(['area', 'penanggungJawab'])->find($laporan->id);
+        
+            // Tentukan penerima email berdasarkan penanggung_jawab atau area
+            $recipients = [];
+        
+            if ($laporan->penanggungJawab && $laporan->penanggungJawab->email) {
+                // Jika ada penanggung jawab spesifik
+                $recipients[] = $laporan->penanggungJawab->email;
+            } elseif ($laporan->area) {
+                // Jika hanya area yang dipilih, kirim ke semua penanggung jawab area tersebut
+                foreach ($laporan->area->penanggungJawabs as $pj) {
+                    if ($pj->email) {
+                        $recipients[] = $pj->email;
                     }
                 }
             }
-        } else {
-            // Send email to the single supervisor
-            if ($supervisor->email) {
-                try {
-                    Mail::to($supervisor->email)->send(new LaporanDitugaskanSupervisor($laporan));
-                } catch (\Exception $e) {
-                    // Log error jika pengiriman email gagal
-                    \Log::error("Gagal mengirim email notifikasi: " . $e->getMessage());
-                }
+        
+            // Hapus duplikat email
+            $recipients = array_unique($recipients);
+        
+            // Kirim email ke semua penerima
+            foreach ($recipients as $email) {
+                Mail::to($email)->send(new LaporanDitugaskanSupervisor($laporan));
             }
+        } catch (\Exception $e) {
+            // Log error tapi jangan hentikan aplikasi
+            \Log::error("Error sending notification email: " . $e->getMessage());
         }
     }
 
@@ -663,28 +659,37 @@ class laporanController extends Controller
      * 
      * @param array $oldData Data laporan lama
      * @param array $newData Data laporan baru
-     * @param string $oldDepartemen Nama departemen lama
+     * @param string $oldArea Nama area lama
+     * @param string $oldPenanggungJawab Nama penanggung jawab lama
      * @return array
      */
-    private function detectChanges(array $oldData, array $newData, string $oldDepartemen): array
+    private function detectChanges(array $oldData, array $newData, string $oldArea, string $oldPenanggungJawab): array
     {
         $perubahan = [];
         
         // Buat nama-nama field yang lebih user-friendly
         $fieldNames = [
-            'departemen_supervisor_id' => 'Departemen',
             'kategori_masalah' => 'Kategori Masalah',
             'deskripsi_masalah' => 'Deskripsi Masalah',
-            'tenggat_waktu' => 'Tenggat Waktu',
             'status' => 'Status',
+            'tenggat_waktu' => 'Tenggat Waktu',
         ];
         
-        // Periksa perubahan departemen (perlu query untuk mendapatkan nama departemen)
-        if ($oldData['departemen_supervisor_id'] != $newData['departemen_supervisor_id']) {
-            $newDepartemen = DepartemenSupervisor::find($newData['departemen_supervisor_id'])->departemen ?? '-';
-            $perubahan[$fieldNames['departemen_supervisor_id']] = [
-                'old' => $oldDepartemen,
-                'new' => $newDepartemen
+        // Periksa perubahan area
+        if ($oldData['area_id'] != $newData['area_id']) {
+            $newArea = Area::find($newData['area_id'])->name ?? '-';
+            $perubahan['Area'] = [
+                'old' => $oldArea,
+                'new' => $newArea
+            ];
+        }
+        
+        // Periksa perubahan penanggung jawab
+        if ($oldData['penanggung_jawab_id'] != $newData['penanggung_jawab_id']) {
+            $newPJ = PenanggungJawab::find($newData['penanggung_jawab_id'])->name ?? '-';
+            $perubahan['Penanggung Jawab'] = [
+                'old' => $oldPenanggungJawab,
+                'new' => $newPJ
             ];
         }
         
@@ -701,8 +706,8 @@ class laporanController extends Controller
         // Periksa perubahan tanggal (format agar lebih mudah dibaca)
         if ($oldData['tenggat_waktu'] != $newData['tenggat_waktu']) {
             $perubahan[$fieldNames['tenggat_waktu']] = [
-                'old' => \Carbon\Carbon::parse($oldData['tenggat_waktu'])->format('d-m-Y'),
-                'new' => \Carbon\Carbon::parse($newData['tenggat_waktu'])->format('d-m-Y')
+                'old' => Carbon::parse($oldData['tenggat_waktu'])->format('d/m/Y'),
+                'new' => Carbon::parse($newData['tenggat_waktu'])->format('d/m/Y')
             ];
         }
         
@@ -712,33 +717,79 @@ class laporanController extends Controller
     /**
      * Helper method to send notifications about edited reports
      * 
-     * @param Laporan $laporan
+     * @param laporan $laporan
      * @param array $perubahan
      */
     private function sendEditNotifications($laporan, array $perubahan)
     {
-        $supervisor = $laporan->departemenSupervisor;
-        if (!$supervisor) {
-            return;
-        }
-
         try {
-            if ($supervisor->is_group) {
-                // Jika supervisor adalah grup, kirim email ke alamat departemen
-                if (!empty($supervisor->email)) {
-                    Mail::to($supervisor->email)
-                        ->send(new \App\Mail\LaporanDieditSupervisor($laporan, $perubahan));
-                }
-            } else {
-                // Jika supervisor individual, kirim email ke supervisor
-                if (!empty($supervisor->email)) {
-                    Mail::to($supervisor->email)
-                        ->send(new \App\Mail\LaporanDieditSupervisor($laporan, $perubahan));
+            // Tentukan penerima email berdasarkan penanggung_jawab atau area
+            $recipients = [];
+            
+            if ($laporan->penanggungJawab && $laporan->penanggungJawab->email) {
+                // Jika ada penanggung jawab spesifik
+                $recipients[] = $laporan->penanggungJawab->email;
+            } elseif ($laporan->area) {
+                // Jika hanya area yang dipilih, kirim ke semua penanggung jawab area tersebut
+                foreach ($laporan->area->penanggungJawabs as $pj) {
+                    if ($pj->email) {
+                        $recipients[] = $pj->email;
+                    }
                 }
             }
+            
+            // Hapus duplikat email
+            $recipients = array_unique($recipients);
+            
+            // Kirim email ke semua penerima
+            foreach ($recipients as $email) {
+                Mail::to($email)->send(new LaporanDieditSupervisor($laporan, $perubahan));
+            }
         } catch (\Exception $e) {
-            // Log error tapi jangan gagalkan proses utama
-            \Log::error('Gagal mengirim email notifikasi edit: ' . $e->getMessage());
+            // Log error tapi jangan hentikan aplikasi
+            \Log::error("Error sending edit notification email: " . $e->getMessage());
         }
+    }
+
+    public function getPenanggungJawab($areaId)
+    {
+        // Cast to integer untuk memastikan perbandingan numerik yang benar
+        $areaId = (int)$areaId;
+        
+        // Cek jika areaId lebih besar dari 3, ini adalah ID penanggung jawab
+        if ($areaId > 3) {
+            $pj = PenanggungJawab::find($areaId);
+            if (!$pj) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Penanggung jawab tidak ditemukan'
+                ], 404);
+            }
+            
+            // Untuk Station, hanya return penanggung jawab spesifik
+            return response()->json([
+                'success' => true,
+                'supervisors' => [$pj->name]
+            ]);
+        }
+        
+        // Jika areaId 1-3, ini adalah ID area
+        $area = Area::find($areaId);
+        
+        if (!$area) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Area tidak ditemukan'
+            ], 404);
+        }
+        
+        // Untuk Area, return semua penanggung jawab di area tersebut
+        $penanggungJawabs = $area->penanggungJawabs;
+        $supervisors = $penanggungJawabs->pluck('name')->toArray();
+        
+        return response()->json([
+            'success' => true,
+            'supervisors' => $supervisors
+        ]);
     }
 }

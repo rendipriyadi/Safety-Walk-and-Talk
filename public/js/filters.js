@@ -54,6 +54,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 startDateInput.value = thirtyDaysAgo.toISOString().split('T')[0];
             }
             
+            // Reset station dropdown to default
+            const stationSelect = document.getElementById('penanggung_jawab_id');
+            if (stationSelect) {
+                stationSelect.innerHTML = '<option value="">Semua Station</option>';
+            }
+            
             // Refresh table with cleared filters
             if (typeof refreshTable === 'function') {
                 refreshTable();
@@ -86,7 +92,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const filters = {
                 start_date: document.getElementById('start_date')?.value || '',
                 end_date: document.getElementById('end_date')?.value || '',
-                departemen: document.getElementById('departemen')?.value || '',
+                area_id: document.getElementById('area_id')?.value || '',
+                penanggung_jawab_id: document.getElementById('penanggung_jawab_id')?.value || '',
                 kategori: document.getElementById('kategori')?.value || '',
                 status: document.getElementById('status')?.value || '',
                 tenggat_bulan: document.getElementById('tenggat_bulan')?.value || ''

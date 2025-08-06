@@ -23,7 +23,13 @@
                     </tr>
                     <tr>
                         <td style="background-color: #ffffff; padding: 30px; font-size: 12px; color: black;">
-                            <p style="font-weight: bold; margin: 0 0 10px;">Halo {{ $laporan->departemenSupervisor->supervisor ?? '-' }}</p>
+                            <p style="font-weight: bold; margin: 0 0 10px;">
+                                @if($laporan->penanggungJawab)
+                                    Halo {{ $laporan->penanggungJawab->name }}
+                                @else
+                                    Halo {{ $laporan->area ? implode(', ', $laporan->area->penanggungJawabs->pluck('name')->toArray()) : '' }}
+                                @endif
+                            </p>
                             <p style="margin: 0 0 10px;">
                                 Anda telah ditugaskan untuk menangani laporan baru dengan detail sebagai berikut:
                             </p>
@@ -31,11 +37,16 @@
                                 <li><strong>Kategori:</strong> {{ $laporan->kategori_masalah }}</li>
                                 <li><strong>Deskripsi:</strong> {{ $laporan->deskripsi_masalah }}</li>
                                 <li><strong>Tenggat Waktu:</strong> {{ \Carbon\Carbon::parse($laporan->tenggat_waktu)->format('d-m-Y') }}</li>
-                                <li><strong>Target Inspection:</strong> {{ $laporan->departemenSupervisor->departemen }}</li>
+                                <li><strong>Area:</strong> {{ $laporan->area ? $laporan->area->name : '-' }}</li>
+                                @if($laporan->penanggungJawab)
+                                    <li><strong>Station:</strong> {{ $laporan->penanggungJawab->station }}</li>
+                                @endif
                             </ul>
                             <p style="margin: 0 0 10px;">
                                 Silakan kunjungi sistem Safety Walk and Talk untuk melihat lebih detail dan menyelesaikan laporan ini:
-                                <a href="{{ url('/dashboard') }}" style="color: navy; text-decoration: underline;">Buka Aplikasi Safety Walk and Talk</a>
+                            </p>
+                            <p style="margin: 0 0 10px;">                                
+                                <a href="{{ url('/dashboard') }}" style="color: navy; text-decoration: underline;">Buka Aplikasi Safety Walk and Talk</a> 
                             </p>
                             <p style="margin: 0 0 10px;">
                                 Terima kasih atas perhatian dan kerjasamanya.<br />JANGAN MEMBALAS email ini karena tidak dikelola.

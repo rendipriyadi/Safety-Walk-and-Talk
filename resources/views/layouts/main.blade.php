@@ -103,18 +103,20 @@
 
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
-    <script src="{{ asset('js/scripts.js') }}"></script>
-    <script src="{{ asset('js/target-penanggungjawab.js') }}"></script>
-    {{-- PASTIKAN BARIS INI DIHAPUS ATAU DI-COMMENT untuk menghindari konflik dengan skrip multi-foto --}}
-    {{-- <script src="{{ asset('js/camera.js') }}"></script> --}}
-    <script src="{{ asset('js/filters.js') }}"></script>
-    <script src="{{ asset('js/toast-init.js') }}"></script>
+    <!-- Script JS dengan version parameter untuk mencegah caching -->
+    <script src="{{ asset('js/scripts.js') }}?v={{ time() }}"></script>
+    <script src="{{ asset('js/area-station.js') }}?v={{ time() }}_{{ rand(1000, 9999) }}"></script>
+    <script src="{{ asset('js/filter-area-station.js') }}?v={{ time() }}_{{ rand(1000, 9999) }}"></script>
+    <script src="{{ asset('js/filters.js') }}?v={{ time() }}"></script>
+    <script src="{{ asset('js/toast-init.js') }}?v={{ time() }}"></script>
     <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
-    {{-- <script src="{{ asset('js/datatables-init.js') }}"></script> --}} {{-- NONAKTIFKAN INI --}}
+    <script src="{{ asset('js/datatables-init.js') }}?v={{ time() }}_{{ rand(1000, 9999) }}"></script>
     <script src="{{ asset('js/filter-icon.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="{{ asset('js/delete-handler.js') }}"></script>
+    <script src="{{ asset('js/sejarah-events.js') }}?v={{ time() }}_{{ rand(1000, 9999) }}"></script>
+    <script src="{{ asset('js/modal-handlers.js') }}?v={{ time() }}_{{ rand(1000, 9999) }}"></script>
     @stack('scripts')
 </body>
 </html>

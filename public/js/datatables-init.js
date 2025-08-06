@@ -15,7 +15,7 @@ $(document).ready(function() {
                 { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
                 { data: 'Tanggal', name: 'Tanggal' },
                 { data: 'foto', name: 'foto', orderable: false, searchable: false },
-                { data: 'departemen', name: 'departemenSupervisor.departemen' },
+                { data: 'departemen', name: 'area.name' }, // Update ke area.name
                 { data: 'kategori_masalah', name: 'kategori_masalah', orderable: false },
                 { data: 'deskripsi_masalah', name: 'deskripsi_masalah' },
                 { data: 'tenggat_waktu', name: 'tenggat_waktu' },
@@ -83,7 +83,7 @@ $(document).ready(function() {
                 { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
                 { data: 'Tanggal', name: 'Tanggal' },
                 { data: 'foto', name: 'foto', orderable: false, searchable: false },
-                { data: 'departemen', name: 'departemenSupervisor.departemen' },
+                { data: 'departemen', name: 'area.name' }, // Update ke area.name
                 { data: 'kategori_masalah', name: 'kategori_masalah', orderable: false, searchable: true },
                 { data: 'deskripsi_masalah', name: 'deskripsi_masalah' },
                 { data: 'tenggat_waktu', name: 'tenggat_waktu' },
@@ -132,81 +132,81 @@ $(document).ready(function() {
                 alert('Gagal memuat data. Silakan refresh halaman.');
             }
         });
-
-        // Modal preview foto tetap berfungsi
-        $('#sejarahTable').on('click', 'img[data-bs-toggle="modal"]', function() {
-            var src = $(this).attr('data-img-src');
-            $('#imgPreviewFull').attr('src', src);
-        });
     }
 
-    // Modal dinamis untuk lihat tindakan
-    $(document).on('click', '.lihat-tindakan-btn', function() {
+    // Modal dinamis untuk melihat penyelesaian
+    $(document).on('click', '.lihat-penyelesaian-btn', function() {
         var id = $(this).data('id');
-        $.get('/penyelesaian/' + id, function(res) {
+        $.get('/laporan/penyelesaian/' + id, function(res) {
             if (res.success) {
-                var html = `
-                    <div class="form-group mb-3">
-                        <label>Tanggal Penyelesaian:</label>
-                        <input type="text" class="form-control" value="${res.Tanggal}" readonly>
-                    </div>
-                    <div class="form-group mb-3">
-                        <label>Foto Penyelesaian:</label>
-                        ${res.Foto ? `<img src="${res.Foto}" alt="Foto Penyelesaian" class="img-fluid modal-photo">` : '<p class="text-muted">Tidak ada foto penyelesaian.</p>'}
-                    </div>
-                    <div class="form-group mb-3">
-                        <label>Deskripsi Penyelesaian:</label>
-                        <textarea class="form-control" rows="3" readonly>${res.deskripsi_penyelesaian}</textarea>
-                    </div>
-                `;
-                $('#modalTindakanDinamisBody').html(html);
-                $('#modalTindakanDinamis').modal('show');
+                var html = '';
+                
+                // Bagian Tanggal
+                if (res.Tanggal) {
+                    html += `<div class="mb-3">
+                        <h6 class="fw-bold">Tanggal Penyelesaian:</h6>
+                        <p>${res.Tanggal}</p>
+                    </div>`;
+                }
+                
+                // Bagian Foto - Ubah menjadi carousel jika ada foto
+                html += '<div class="mb-3">';
+                html += '<h6 class="fw-bold">Foto Penyelesaian:</h6>';
+                
+                if (res.Foto && Array.isArray(res.Foto) && res.Foto.length > 0) {
+                    html += '<div id="penyelesaianPhotoCarousel" class="carousel slide" data-bs-ride="carousel">';
+                    html += '<div class="carousel-inner">';
+                    
+                    res.Foto.forEach((foto, index) => {
+                        html += `<div class="carousel-item ${index === 0 ? 'active' : ''}">
+                            <img src="${foto}" class="d-block w-100 img-fluid rounded" alt="Foto Penyelesaian ${index+1}">
+                        </div>`;
+                    });
+                    
+                    html += '</div>';
+                    
+                    // Tombol navigasi carousel jika lebih dari 1 foto
+                    if (res.Foto.length > 1) {
+                        html += `
+                            <button class="carousel-control-prev" type="button" data-bs-target="#penyelesaianPhotoCarousel" data-bs-slide="prev">
+                                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Previous</span>
+                            </button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#penyelesaianPhotoCarousel" data-bs-slide="next">
+                                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                                <span class="visually-hidden">Next</span>
+                            </button>
+                        `;
+                    }
+                    
+                    html += '</div>'; // end carousel
+                } else {
+                    html += '<p class="text-muted">Tidak ada foto penyelesaian.</p>';
+                }
+                
+                html += '</div>'; // end div.mb-3 for photos
+                
+                // Bagian Deskripsi
+                if (res.deskripsi_penyelesaian) {
+                    html += `<div class="mb-3">
+                        <h6 class="fw-bold">Deskripsi Penyelesaian:</h6>
+                        <p style="white-space: pre-line;">${res.deskripsi_penyelesaian}</p>
+                    </div>`;
+                }
+                
+                $('#modalPenyelesaianBody').html(html);
+                
+                // Inisialisasi carousel secara manual jika diperlukan
+                if (res.Foto && res.Foto.length > 0) {
+                    new bootstrap.Carousel(document.getElementById('penyelesaianPhotoCarousel'), {
+                        interval: 5000
+                    });
+                }
             } else {
-                $('#modalTindakanDinamisBody').html('<p class="text-danger">Data tidak ditemukan.</p>');
-                $('#modalTindakanDinamis').modal('show');
+                $('#modalPenyelesaianBody').html('<div class="alert alert-danger mb-0">Data penyelesaian tidak ditemukan.</div>');
             }
-        });
-    });
-
-    // Row details untuk sejarah
-    $(document).on('click', '.lihat-tindakan-row-btn', function() {
-        var tr = $(this).closest('tr');
-        var row = $('#sejarahTable').DataTable().row(tr);
-
-        // Jika sudah terbuka, tutup
-        if (row.child.isShown()) {
-            row.child.hide();
-            tr.removeClass('shown');
-            return;
-        }
-
-        // Tutup row lain yang terbuka
-        $('#sejarahTable tbody tr.shown').each(function() {
-            $('#sejarahTable').DataTable().row(this).child.hide();
-            $(this).removeClass('shown');
-        });
-
-        // Ambil data via AJAX
-        var id = $(this).data('id');
-        $.get('/penyelesaian/' + id, function(res) {
-            if (res.success) {
-                var html = `
-                    <div class="p-3">
-                        <div><strong>Tanggal Penyelesaian:</strong> ${res.Tanggal}</div>
-                        <div><strong>Foto Penyelesaian:</strong><br>
-                            ${res.Foto ? `<img src="${res.Foto}" alt="Foto Penyelesaian" class="img-fluid modal-photo" style="max-width:200px;">` : '<span class="text-muted">Tidak ada foto penyelesaian.</span>'}
-                        </div>
-                        <div><strong>Deskripsi Penyelesaian:</strong><br>
-                            <span>${res.deskripsi_penyelesaian}</span>
-                        </div>
-                    </div>
-                `;
-                row.child(html).show();
-                tr.addClass('shown');
-            } else {
-                row.child('<div class="p-3 text-danger">Data tidak ditemukan.</div>').show();
-                tr.addClass('shown');
-            }
+        }).fail(function() {
+            $('#modalPenyelesaianBody').html('<div class="alert alert-danger mb-0">Gagal mengambil data penyelesaian. Silakan coba lagi.</div>');
         });
     });
 });

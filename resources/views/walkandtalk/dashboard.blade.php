@@ -13,7 +13,7 @@
 
     <!-- Filter Panel -->
     <div class="mb-3">
-        @include('components.filter-panel', ['departemens' => $departemens, 'showStatusFilter' => true])
+        @include('components.filter-panel', ['areas' => $areas, 'showStatusFilter' => true])
     </div>
 
     <!-- Statistik Cards -->
@@ -41,7 +41,7 @@
                         <th>No</th>
                         <th>Tanggal</th>
                         <th>Foto</th>
-                        <th>Departemen</th>
+                        <th>Area/Station</th>
                         <th>Kategori Masalah</th>
                         <th>Deskripsi Masalah</th>
                         <th>Tenggat Waktu</th>
@@ -95,6 +95,21 @@
     </div>
   </div>
 </div>
+
+<!-- Modal Penyelesaian -->
+<div class="modal fade" id="modalPenyelesaian" tabindex="-1" aria-labelledby="modalPenyelesaianLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalPenyelesaianLabel">Detail Penyelesaian</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="modalPenyelesaianBody">
+                <!-- Content will be loaded dynamically -->
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
@@ -122,7 +137,8 @@ $(document).ready(function() {
             const params = new URLSearchParams();
             if (filters.start_date) params.append('start_date', filters.start_date);
             if (filters.end_date) params.append('end_date', filters.end_date);
-            if (filters.departemen) params.append('departemen', filters.departemen);
+            if (filters.area_id) params.append('area_id', filters.area_id);
+            if (filters.penanggung_jawab_id) params.append('penanggung_jawab_id', filters.penanggung_jawab_id);
             if (filters.kategori) params.append('kategori', filters.kategori);
             if (filters.status) params.append('status', filters.status);
             if (filters.tenggat_bulan) params.append('tenggat_bulan', filters.tenggat_bulan);
@@ -136,7 +152,7 @@ $(document).ready(function() {
                 {data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false},
                 {data: 'Tanggal', name: 'Tanggal'},
                 {data: 'foto', name: 'foto', orderable: false, searchable: false},
-                {data: 'departemen', name: 'departemenSupervisor.departemen'},
+                {data: 'departemen', name: 'area.name'}, // Ubah ini ke area.name
                 {data: 'kategori_masalah', name: 'kategori_masalah', orderable: false},
                 {
                     data: 'deskripsi_masalah', 
@@ -151,8 +167,6 @@ $(document).ready(function() {
                                        shortText +
                                        '<span class="tooltip-text">' + data + '</span>' +
                                        '</span>' +
-                                       '<a href="#" class="d-block mt-1 small view-description" data-description="' + 
-                                       data.replace(/"/g, '&quot;') + '">Lihat Detail</a>' +
                                        '</div>';
                             } else {
                                 return data;
@@ -269,6 +283,17 @@ $(document).ready(function() {
     ensureFilterButton();
     $('.dataTables_filter').addClass('d-flex align-items-center gap-2');
     $('.dataTables_filter label').addClass('mb-0');
+});
+
+// Tambahkan di akhir script yang sudah ada
+// Debug modal penyelesaian
+$(document).on('click', '.lihat-penyelesaian-btn', function() {
+    console.log('Tombol Lihat Penyelesaian diklik, ID:', $(this).data('id'));
+});
+
+// Debug modal foto
+$(document).on('click', 'img[data-bs-toggle="modal"]', function() {
+    console.log('Foto diklik, Photos data:', $(this).data('photos'));
 });
 </script>
 @endpush
