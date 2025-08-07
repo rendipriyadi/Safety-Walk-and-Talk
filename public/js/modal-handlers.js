@@ -111,4 +111,41 @@ document.addEventListener('DOMContentLoaded', function() {
             modalBody.html('<div class="alert alert-danger mb-0">Gagal mengambil data penyelesaian. Silakan coba lagi.</div>');
         });
     });
+    
+    // SOLUSI UTAMA: Satu event handler terpusat untuk deskripsi modal
+    // Hapus semua event handler duplikat dan gunakan hanya ini
+    $(document).on('click', '.view-description', function(e) {
+        e.preventDefault();
+        console.log('View description clicked - Centralized handler');
+        
+        // Ambil deskripsi dari data attribute
+        const description = $(this).data('description');
+        console.log('Description data:', description);
+        
+        // Cari modal body
+        const modalBody = document.getElementById('descriptionModalBody');
+        if (modalBody) {
+            modalBody.textContent = description;
+            
+            // Buka modal secara manual jika perlu
+            const descModal = new bootstrap.Modal(document.getElementById('descriptionModal'));
+            descModal.show();
+        } else {
+            console.error('Description modal body element not found!');
+        }
+    });
+    
+    // Pemeriksaan kondisi modal setelah ditutup - implementasi tunggal
+    $(document).on('hidden.bs.modal', '.modal', function(e) {
+        console.log('Modal hidden:', this.id);
+        
+        // Hanya bersihkan jika ini adalah modal terakhir yang tertutup
+        if ($('.modal:visible').length === 0) {
+            // Hapus backdrop modal dan kembalikan body ke normal
+            $('.modal-backdrop').remove();
+            $('body').removeClass('modal-open');
+            $('body').css('padding-right', '');
+            console.log('Cleaned up modal elements');
+        }
+    });
 });

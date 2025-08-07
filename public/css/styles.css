@@ -1006,90 +1006,56 @@ optgroup option {
     opacity: 1;
 }
 
+/* Styling untuk tampilan deskripsi masalah */
+.description-container {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+
+.short-description {
+    display: inline;
+    margin-right: 5px;
+}
+
+.view-description {
+    font-size: 0.85rem;
+    color: var(--siemens-blue) !important;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.view-description:hover {
+    text-decoration: underline;
+}
+
 /* Modal untuk deskripsi lengkap */
 .description-modal .modal-body {
-    max-height: 400px;
+    white-space: pre-line;
+    max-height: 60vh;
     overflow-y: auto;
-    white-space: pre-wrap;
-    font-size: 14px;
-    line-height: 1.6;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    padding: 1.5rem;
 }
 
-/* Responsive adjustments for description text */
+/* Fix untuk masalah modal backdrop */
+body.modal-open {
+    overflow: hidden;
+    padding-right: 0 !important;
+}
+
+.modal-backdrop + .modal-backdrop {
+    z-index: 1050;
+}
+
+/* Responsive adjustment untuk tabel */
 @media (max-width: 767.98px) {
-    .custom-tooltip .tooltip-text {
-        width: 250px;
-        font-size: 12px;
+    .description-container {
+        flex-direction: column;
     }
-    
-    .description-modal .modal-body {
-        font-size: 13px;
+    .view-description {
+        margin-top: 4px;
     }
-}
-
-/* Mobile Sidebar Improvements */
-@media (max-width: 767.98px) {
-    .sb-nav-fixed .sb-topnav {
-        z-index: 1040;
-    }
-    
-    #layoutSidenav #layoutSidenav_nav {
-        transform: translateX(-225px);
-        transition: transform 0.3s ease;
-        z-index: 1030;
-    }
-    
-    #layoutSidenav #layoutSidenav_nav.sb-sidenav-toggled {
-        transform: translateX(0);
-    }
-    
-    #layoutSidenav #layoutSidenav_content {
-        margin-left: 0;
-        transition: margin 0.3s ease;
-    }
-    
-    body.sb-sidenav-toggled {
-        overflow: hidden;
-    }
-    
-    body.sb-sidenav-toggled::before {
-        content: "";
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background-color: rgba(0, 0, 0, 0.5);
-        z-index: 1025;
-    }
-}
-
-/* DataTables search and length menu styling */
-.dataTables_wrapper .dataTables_length {
-    float: left;
-}
-
-.dataTables_wrapper .dataTables_filter {
-    float: right;
-    text-align: right;
-}
-
-/* Responsive adjustment */
-@media (max-width: 767px) {
-    .dataTables_wrapper .dataTables_length,
-    .dataTables_wrapper .dataTables_filter {
-        float: none;
-        text-align: left;
-    }
-    
-    .dataTables_wrapper .dataTables_filter {
-        margin-top: 10px;
-    }
-}
-
-/* Ensure filter button is properly aligned */
-#filterIconBtn {
-    display: inline-block;
-    vertical-align: middle;
-    margin-right: 5px;
 }

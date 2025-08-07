@@ -83,9 +83,9 @@ $(document).ready(function() {
                 { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
                 { data: 'Tanggal', name: 'Tanggal' },
                 { data: 'foto', name: 'foto', orderable: false, searchable: false },
-                { data: 'departemen', name: 'area.name' }, // Update ke area.name
+                { data: 'departemen', name: 'area.name' },
                 { data: 'kategori_masalah', name: 'kategori_masalah', orderable: false, searchable: true },
-                { data: 'deskripsi_masalah', name: 'deskripsi_masalah' },
+                { data: 'deskripsi_masalah', name: 'deskripsi_masalah', searchable: true },
                 { data: 'tenggat_waktu', name: 'tenggat_waktu' },
                 { data: 'status', name: 'status', orderable: false, searchable: true },
                 { data: 'penyelesaian', name: 'penyelesaian', orderable: false, searchable: false },

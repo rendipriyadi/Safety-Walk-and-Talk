@@ -19,23 +19,6 @@
     <div class="card p-3">
         <div class="table-responsive">
             <table id="sejarahTable" class="table table-bordered table-striped w-100" data-url="{{ route('sejarah.datatables') }}">
-                <thead>
-                    <tr>
-                        <th>No</th>
-                        <th>Tanggal</th>
-                        <th>Foto</th>
-                        <th>Area/Station</th>
-                        <th>Kategori Masalah</th>
-                        <th>Deskripsi Masalah</th>
-                        <th>Tenggat Waktu</th>
-                        <th>Status</th>
-                        <th>Penyelesaian</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <!-- Data akan diisi oleh DataTables AJAX -->
-                </tbody>
             </table>
         </div>
     </div>
@@ -48,7 +31,7 @@
       <div class="modal-body text-center p-0">
         <div id="photoCarousel" class="carousel slide">
           <div class="carousel-inner">
-            <!-- Slides will be added dynamically -->
+            <!-- Carousel items will be added dynamically -->
           </div>
           <button class="carousel-control-prev" type="button" data-bs-target="#photoCarousel" data-bs-slide="prev">
             <span class="carousel-control-prev-icon" aria-hidden="true"></span>
@@ -74,6 +57,9 @@
             </div>
             <div class="modal-body" id="modalPenyelesaianBody">
                 <!-- Content will be loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
             </div>
         </div>
     </div>
@@ -181,6 +167,7 @@ $(document).ready(function() {
             if (filters.area_id) params.append('area_id', filters.area_id);
             if (filters.penanggung_jawab_id) params.append('penanggung_jawab_id', filters.penanggung_jawab_id);
             if (filters.kategori) params.append('kategori', filters.kategori);
+            if (filters.status) params.append('status', filters.status);
             if (filters.tenggat_bulan) params.append('tenggat_bulan', filters.tenggat_bulan);
             ajaxUrl = `${originalUrl}?${params.toString()}`;
         }
@@ -189,37 +176,16 @@ $(document).ready(function() {
             serverSide: true,
             ajax: ajaxUrl,
             columns: [
-                {data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false},
-                {data: 'Tanggal', name: 'Tanggal'},
-                {data: 'foto', name: 'foto', orderable: false, searchable: false},
-                {data: 'departemen', name: 'area.name'}, // Ubah ini ke area.name
-                {data: 'kategori_masalah', name: 'kategori_masalah'},
-                {
-                    data: 'deskripsi_masalah', 
-                    name: 'deskripsi_masalah',
-                    render: function(data, type, row) {
-                        if (type === 'display') {
-                            if (data.length > 50) {
-                                var shortText = data.substr(0, 50) + '...';
-                                return `<span class="d-inline-block text-truncate" style="max-width: 150px;" title="${data}">${shortText}</span>
-                                        <a href="#" class="view-description ms-1" data-description="${data}">
-                                            <i class="fas fa-eye"></i>
-                                        </a>`;
-                            }
-                            return data;
-                        }
-                        return data;
-                    }
-                },
-                {data: 'tenggat_waktu', name: 'tenggat_waktu'},
-                {data: 'status', name: 'status'},
-                {data: 'penyelesaian', name: 'penyelesaian', orderable: false, searchable: false, className: 'text-center align-middle'},
-                {data: 'aksi', name: 'aksi', orderable: false, searchable: false}
-            ],
-            columnDefs: [
-                {
-                    width: '150px'
-                }
+                {data: 'DT_RowIndex', name: 'DT_RowIndex', title: 'No', orderable: false, searchable: false},
+                {data: 'Tanggal', name: 'Tanggal', title: 'Tanggal'},
+                {data: 'foto', name: 'foto', title: 'Foto', orderable: false, searchable: false},
+                {data: 'departemen', name: 'area.name', title: 'Area/Station'},
+                {data: 'kategori_masalah', name: 'kategori_masalah', title: 'Kategori Masalah', orderable: false, searchable: true},
+                {data: 'deskripsi_masalah', name: 'deskripsi_masalah', title: 'Deskripsi Masalah', searchable: true},
+                {data: 'tenggat_waktu', name: 'tenggat_waktu', title: 'Tenggat Waktu'},
+                {data: 'status', name: 'status', title: 'Status', orderable: false, searchable: true},
+                {data: 'penyelesaian', name: 'penyelesaian', title: 'Penyelesaian', orderable: false, searchable: false},
+                {data: 'aksi', name: 'aksi', title: 'Aksi', orderable: false, searchable: false}
             ],
             order: [[1, 'desc']],
             language: {
@@ -237,10 +203,11 @@ $(document).ready(function() {
                     previous: "Sebelumnya"
                 }
             },
-            dom: '<"row mb-3"<"col-md-6"l><"col-md-6 text-end"f>>rtip',
-            drawCallback: function(settings) {
-                ensureFilterButton();
-            }
+            dom: '<"row mb-3"<"col-md-6"l><"col-md-6 text-end"f>>rtip'
+        });
+
+        table.on('draw.dt', function() {
+            ensureFilterButton();
         });
     };
 
@@ -251,9 +218,6 @@ $(document).ready(function() {
     ensureFilterButton();
     $('.dataTables_filter').addClass('d-flex align-items-center gap-2');
     $('.dataTables_filter label').addClass('mb-0');
-
-    // === EVENT DELEGATION UNTUK MODAL ===
-    // Bagian dari skrip lama tetap dipertahankan
     
     // Function to handle download with active filters
     function downloadWithFilters() {
@@ -279,15 +243,8 @@ $(document).ready(function() {
         downloadWithFilters();
     });
 
-    // Debug modal penyelesaian
-    $(document).on('click', '.lihat-penyelesaian-btn', function() {
-        console.log('Tombol Lihat Penyelesaian diklik, ID:', $(this).data('id'));
-    });
-
-    // Debug modal foto
-    $(document).on('click', 'img[data-bs-toggle="modal"]', function() {
-        console.log('Foto diklik, Photos data:', $(this).data('photos'));
-    });
+    // Debugging untuk membantu troubleshooting
+    console.log('Sejarah page initialized with modal:', $('#descriptionModal').length ? 'found' : 'not found');
 });
 </script>
 @endpush

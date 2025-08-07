@@ -115,8 +115,25 @@
     <script src="{{ asset('js/filter-icon.js') }}"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="{{ asset('js/delete-handler.js') }}"></script>
-    <script src="{{ asset('js/sejarah-events.js') }}?v={{ time() }}_{{ rand(1000, 9999) }}"></script>
     <script src="{{ asset('js/modal-handlers.js') }}?v={{ time() }}_{{ rand(1000, 9999) }}"></script>
+    <script src="{{ asset('js/sejarah-events.js') }}?v={{ time() }}_{{ rand(1000, 9999) }}"></script>
+    
+    <script>
+    // Fix untuk masalah modal
+    document.addEventListener('DOMContentLoaded', function() {
+        $(document).on('hidden.bs.modal', '.modal', function() {
+            // Periksa jika tidak ada modal yang masih terlihat
+            if ($('.modal:visible').length === 0) {
+                // Hapus semua backdrop
+                $('.modal-backdrop').remove();
+                // Hapus class modal-open dari body
+                $('body').removeClass('modal-open');
+                $('body').css('padding-right', '');
+            }
+        });
+    });
+    </script>
+
     @stack('scripts')
 </body>
 </html>

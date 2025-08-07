@@ -95,7 +95,6 @@
     </div>
   </div>
 </div>
-
 <!-- Modal Penyelesaian -->
 <div class="modal fade" id="modalPenyelesaian" tabindex="-1" aria-labelledby="modalPenyelesaianLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
@@ -270,15 +269,6 @@ $(document).ready(function() {
         $('#photoCarousel .carousel-control-prev, #photoCarousel .carousel-control-next').toggle(photos && photos.length > 1);
     });
     
-    // Event handler untuk melihat deskripsi lengkap
-    $(document).on('click', '.view-description', function(e) {
-        e.preventDefault();
-        var description = $(this).data('description');
-        $('#descriptionModalBody').text(description);
-        var descriptionModal = new bootstrap.Modal(document.getElementById('descriptionModal'));
-        descriptionModal.show();
-    });
-
     refreshTable(); // Panggil untuk memuat tabel pertama kali
     ensureFilterButton();
     $('.dataTables_filter').addClass('d-flex align-items-center gap-2');

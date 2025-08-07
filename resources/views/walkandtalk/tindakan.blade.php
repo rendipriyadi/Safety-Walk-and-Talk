@@ -56,7 +56,7 @@
             </div>
             <div class="row mt-2">
                 <div class="col-12">
-                    <h6 class="fw-bold">Deskripsi Masalah:</h6>
+                    <strong>Deskripsi Masalah:</strong>
                     <p style="white-space: pre-line;">{{ $laporan->deskripsi_masalah }}</p>
                 </div>
             </div>

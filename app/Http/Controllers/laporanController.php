@@ -346,13 +346,21 @@ class laporanController extends Controller
             })
             ->addColumn('deskripsi_masalah', function ($laporan) {
                 $description = $laporan->deskripsi_masalah;
-                if (strlen($description) > 100) {
-                    $trimmedText = substr($description, 0, 100) . '...';
-                    return '<div class="text-truncate-custom">' . $trimmedText . 
-                        '<br><a href="#" class="view-description" data-description="' . htmlspecialchars($description) . 
-                        '">Lihat Selengkapnya</a></div>';
+                $maxLength = 50; // Jumlah karakter maksimum yang ditampilkan
+                
+                if (strlen($description) > $maxLength) {
+                    // Potong teks dan tambahkan tombol "Lihat Detail"
+                    $shortDescription = substr($description, 0, $maxLength) . '...';
+                    return '<div class="description-container">' . 
+                           '<span class="short-description">' . e($shortDescription) . '</span>' .
+                           '<button type="button" class="btn btn-sm btn-link view-description px-0 py-0 ms-1" ' .
+                           'data-bs-toggle="modal" data-bs-target="#descriptionModal" ' .
+                           'data-description="' . e($description) . '">' .
+                           '<i class="fas fa-eye"></i> Lihat Detail</button>' .
+                           '</div>';
                 }
-                return $description;
+                
+                return e($description);
             })
             ->addColumn('tenggat_waktu', function ($laporan) {
                 return Carbon::parse($laporan->tenggat_waktu)->format('d/m/Y');
@@ -392,9 +400,6 @@ class laporanController extends Controller
 
         return DataTables::of($query)
             ->addIndexColumn()
-            ->editColumn('Tanggal', function ($laporan) {
-                return Carbon::parse($laporan->created_at)->format('d/m/Y');
-            })
             ->addColumn('foto', function ($laporan) {
                 // Kode yang sudah ada untuk menampilkan foto
                 if (!empty($laporan->Foto) && is_array($laporan->Foto)) {
@@ -421,14 +426,20 @@ class laporanController extends Controller
                 return $html;
             })
             ->addColumn('deskripsi_masalah', function ($laporan) {
-                $description = $laporan->deskripsi_masalah;
-                if (strlen($description) > 100) {
-                    $trimmedText = substr($description, 0, 100) . '...';
-                    return '<div class="text-truncate-custom">' . $trimmedText . 
-                        '<br><a href="#" class="view-description" data-description="' . htmlspecialchars($description) . 
-                        '">Lihat Selengkapnya</a></div>';
-                }
-                return $description;
+                // Debug deskripsi
+                \Log::info('Deskripsi masalah ID '.$laporan->id.': '.$laporan->deskripsi_masalah);
+                
+                // ... kode yang sudah ada untuk menampilkan deskripsi
+                $shortDesc = \Illuminate\Support\Str::limit($laporan->deskripsi_masalah, 50, '...');
+                return '<div class="description-container">
+                    <span class="short-description">'.$shortDesc.'</span>
+                    <button class="btn btn-sm btn-link view-description" 
+                        data-description="'.htmlspecialchars($laporan->deskripsi_masalah).'" 
+                        data-bs-toggle="modal" 
+                        data-bs-target="#descriptionModal">
+                        Lihat Detail
+                    </button>
+                </div>';
             })
             ->addColumn('tenggat_waktu', function ($laporan) {
                 return Carbon::parse($laporan->tenggat_waktu)->format('d/m/Y');

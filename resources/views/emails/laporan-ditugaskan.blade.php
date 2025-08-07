@@ -35,7 +35,7 @@
                             </p>
                             <ul style="padding-left: 20px; margin-top: 10px; color: black;">
                                 <li><strong>Kategori:</strong> {{ $laporan->kategori_masalah }}</li>
-                                <li><strong>Deskripsi:</strong> {{ $laporan->deskripsi_masalah }}</li>
+                                <li><strong>Deskripsi:</strong> {{ \Illuminate\Support\Str::limit($laporan->deskripsi_masalah, 150, '...') }}</li>
                                 <li><strong>Tenggat Waktu:</strong> {{ \Carbon\Carbon::parse($laporan->tenggat_waktu)->format('d-m-Y') }}</li>
                                 <li><strong>Area:</strong> {{ $laporan->area ? $laporan->area->name : '-' }}</li>
                                 @if($laporan->penanggungJawab)
