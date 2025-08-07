@@ -151,69 +151,22 @@ $(document).ready(function() {
                 {data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false},
                 {data: 'Tanggal', name: 'Tanggal'},
                 {data: 'foto', name: 'foto', orderable: false, searchable: false},
-                {data: 'departemen', name: 'area.name'}, // Ubah ini ke area.name
+                {data: 'departemen', name: 'area.name'}, 
                 {data: 'kategori_masalah', name: 'kategori_masalah', orderable: false},
-                {
-                    data: 'deskripsi_masalah', 
-                    name: 'deskripsi_masalah',
-                    render: function(data, type, row) {
-                        if (type === 'display') {
-                            if (data.length > 50) {
-                                // Untuk tampilan, potong teks dan tambahkan tombol lihat detail
-                                var shortText = data.substr(0, 50) + '...';
-                                return '<div class="description-cell">' +
-                                       '<span class="text-truncate-custom custom-tooltip">' + 
-                                       shortText +
-                                       '<span class="tooltip-text">' + data + '</span>' +
-                                       '</span>' +
-                                       '</div>';
-                            } else {
-                                return data;
-                            }
-                        }
-                        return data; // Untuk sorting/filtering, gunakan teks asli
-                    }
-                },
+                {data: 'deskripsi_masalah', name: 'deskripsi_masalah'},
                 {data: 'tenggat_waktu', name: 'tenggat_waktu'},
                 {data: 'status', name: 'status'},
                 {data: 'penyelesaian', name: 'penyelesaian', orderable: false, searchable: false, className: 'text-center align-middle'},
-                {
-                    data: 'aksi', 
-                    name: 'aksi', 
-                    orderable: false, 
-                    searchable: false,
-                    className: 'text-center align-middle',
-                    render: function(data, type, row, meta) {
-                        let editUrl = `/edit${row.id}`;
-                        let deleteUrl = `/laporan/${row.id}/delete`;
-                        
-                        let editBtn = `<a href="${editUrl}" class="btn btn-sm btn-warning me-1 action-btn" title="Edit">
-                            <i class="fas fa-edit"></i> Edit
-                        </a>`;
-                        
-                        let deleteBtn = `<button type="button" 
-                            class="btn btn-sm btn-danger delete-btn action-btn"
-                            data-id="${row.id}"
-                            data-delete-url="${deleteUrl}"
-                            data-return-url="${window.location.pathname}"
-                            title="Hapus">
-                            <i class="fas fa-trash-alt"></i> Hapus
-                        </button>`;
-                        
-                        return `<div class="d-flex justify-content-center action-btn-container">${editBtn}${deleteBtn}</div>`;
-                    }
-                }
+                {data: 'aksi', name: 'aksi', orderable: false, searchable: false}
             ],
             columnDefs: [
                 {
-                    targets: -1, // Kolom terakhir (Aksi)
-                    className: 'dt-center',
-                    width: '150px'
+                    targets: -1,
+                    className: 'text-center'
                 },
                 {
-                    targets: 5, // Kolom deskripsi masalah (index 5)
-                    className: 'description-column',
-                    width: '200px'
+                    targets: 5,
+                    width: '150px'
                 }
             ],
             order: [[1, 'desc']],

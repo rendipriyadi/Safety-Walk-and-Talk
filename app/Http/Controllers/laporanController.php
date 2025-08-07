@@ -307,9 +307,9 @@ class laporanController extends Controller
 
     public function dashboardDatatables(Request $request)
     {
-        // Inisialisasi query dengan filter default status 'Ditugaskan'
+        // Inisialisasi query dengan filter default
         $query = laporan::with(['area', 'penanggungJawab', 'penyelesaian'])
-            ->where('status', 'Ditugaskan'); // Filter default untuk Dashboard
+            ->where('status', '!=', 'Selesai'); // Semua kecuali status Selesai
         
         // Terapkan filter tambahan dari request
         $query = $this->applyFilters($request, $query);
@@ -380,10 +380,21 @@ class laporanController extends Controller
                 return '<a href="' . route('laporan.tindakan', $laporan->id) . '" class="btn btn-sm btn-primary"><i class="fas fa-tasks"></i> Tindakan</a>';
             })
             ->addColumn('aksi', function ($laporan) {
-                $editBtn = '<a href="' . route('index.edit', $laporan->id) . '" class="btn btn-sm btn-warning me-1" title="Edit"><i class="fas fa-edit"></i></a>';
-                $deleteBtn = '<button type="button" class="btn btn-sm btn-danger delete-btn" data-id="' . $laporan->id . '" data-delete-url="' . route('laporan.destroy', $laporan->id) . '" data-return-url="' . url()->current() . '" title="Hapus"><i class="fas fa-trash"></i></button>';
+                // Implementasi dropdown untuk aksi
+                $dropdownId = 'dropdown-' . $laporan->id;
                 
-                return '<div class="d-flex justify-content-center">' . $editBtn . $deleteBtn . '</div>';
+                $dropdownHtml = '
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" id="' . $dropdownId . '" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-ellipsis-v"></i> Aksi
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="' . $dropdownId . '">
+                        <li><a class="dropdown-item" href="' . route('index.edit', $laporan->id) . '"><i class="fas fa-edit me-2 text-warning"></i> Edit</a></li>
+                        <li><button class="dropdown-item delete-btn" data-id="' . $laporan->id . '" data-delete-url="' . route('laporan.destroy', $laporan->id) . '" data-return-url="' . url()->current() . '"><i class="fas fa-trash me-2 text-danger"></i> Hapus</button></li>
+                    </ul>
+                </div>';
+                
+                return $dropdownHtml;
             })
             ->rawColumns(['foto', 'departemen', 'deskripsi_masalah', 'status', 'penyelesaian', 'aksi'])
             ->make(true);
@@ -462,10 +473,21 @@ class laporanController extends Controller
                 return '<a href="' . route('laporan.tindakan', $laporan->id) . '" class="btn btn-sm btn-primary"><i class="fas fa-tasks"></i> Tindakan</a>';
             })
             ->addColumn('aksi', function ($laporan) {
-                $editBtn = '<a href="' . route('index.edit', $laporan->id) . '" class="btn btn-sm btn-warning me-1" title="Edit"><i class="fas fa-edit"></i></a>';
-                $deleteBtn = '<button type="button" class="btn btn-sm btn-danger delete-btn" data-id="' . $laporan->id . '" data-delete-url="' . route('laporan.destroy', $laporan->id) . '" data-return-url="' . url()->current() . '" title="Hapus"><i class="fas fa-trash"></i></button>';
+                // Implementasi dropdown untuk aksi
+                $dropdownId = 'dropdown-' . $laporan->id;
                 
-                return '<div class="d-flex justify-content-center">' . $editBtn . $deleteBtn . '</div>';
+                $dropdownHtml = '
+                <div class="dropdown">
+                    <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" id="' . $dropdownId . '" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-ellipsis-v"></i> Aksi
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="' . $dropdownId . '">
+                        <li><a class="dropdown-item" href="' . route('index.edit', $laporan->id) . '"><i class="fas fa-edit me-2 text-warning"></i> Edit</a></li>
+                        <li><button class="dropdown-item delete-btn" data-id="' . $laporan->id . '" data-delete-url="' . route('laporan.destroy', $laporan->id) . '" data-return-url="' . url()->current() . '"><i class="fas fa-trash me-2 text-danger"></i> Hapus</button></li>
+                    </ul>
+                </div>';
+                
+                return $dropdownHtml;
             })
             ->rawColumns(['foto', 'departemen', 'deskripsi_masalah', 'status', 'penyelesaian', 'aksi'])
             ->make(true);

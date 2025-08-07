@@ -148,4 +148,22 @@ document.addEventListener('DOMContentLoaded', function() {
             console.log('Cleaned up modal elements');
         }
     });
+    
+    // Memastikan dropdown di aksi kolom bekerja dengan benar
+    $(document).on('shown.bs.dropdown', '.dropdown', function() {
+        // Memastikan dropdown tidak terpotong di tepi layar
+        const dropdownMenu = $(this).find('.dropdown-menu');
+        const rect = dropdownMenu[0].getBoundingClientRect();
+        
+        // Jika dropdown terpotong di sisi kanan
+        if (rect.right > window.innerWidth) {
+            dropdownMenu.addClass('dropdown-menu-end');
+        }
+        
+        // Jika dropdown terpotong di bagian bawah
+        if (rect.bottom > window.innerHeight) {
+            const adjustment = rect.bottom - window.innerHeight + 10;
+            dropdownMenu.css('transform', `translateY(-${adjustment}px)`);
+        }
+    });
 });

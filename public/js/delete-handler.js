@@ -1,13 +1,12 @@
 document.addEventListener('DOMContentLoaded', function() {
-    // Delegasi event untuk menangani tombol delete
-    $(document).on('click', '.delete-btn', function(e) {
+    // Delegasi event untuk menangani tombol delete di dalam dropdown
+    $(document).on('click', '.dropdown-item.delete-btn', function(e) {
         e.preventDefault();
         e.stopPropagation();
         
         const deleteUrl = $(this).data('delete-url');
         const returnUrl = $(this).data('return-url');
         const id = $(this).data('id');
-        const button = $(this);
         
         // Show confirmation dialog using SweetAlert2
         Swal.fire({

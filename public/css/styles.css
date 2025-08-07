@@ -1059,3 +1059,33 @@ body.modal-open {
         margin-top: 4px;
     }
 }
+
+/* Styling untuk dropdown aksi */
+.dropdown-item {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 1rem;
+}
+
+.dropdown-item:hover {
+    background-color: #f8f9fa;
+}
+
+.dropdown-menu {
+    min-width: 10rem;
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+    border-radius: 0.375rem;
+}
+
+/* Perbaikan untuk mobile */
+@media (max-width: 767.98px) {
+    .dropdown-menu {
+        position: fixed;
+        right: 10px;
+        width: auto;
+    }
+    
+    .btn-secondary.dropdown-toggle {
+        padding: 0.25rem 0.5rem;
+    }
+}

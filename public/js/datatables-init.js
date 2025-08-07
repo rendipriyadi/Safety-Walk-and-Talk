@@ -27,20 +27,17 @@ $(document).ready(function() {
                     orderable: false, 
                     searchable: false,
                     render: function(data, type, row, meta) {
-                        let editBtn = `<a href="/edit${row.id}" class="btn btn-sm btn-warning me-1" title="Edit">
-                            <i class="fas fa-edit"></i>
-                        </a>`;
+                        const dropdownId = 'dropdown-' + row.id;
                         
-                        let deleteBtn = `<button type="button" 
-                            class="btn btn-sm btn-danger delete-btn"
-                            data-id="${row.id}"
-                            data-delete-url="/laporan/${row.id}/delete"
-                            data-return-url="${window.location.pathname}"
-                            title="Hapus">
-                            <i class="fas fa-trash"></i>
-                        </button>`;
-                        
-                        return editBtn + deleteBtn;
+                        return `<div class="dropdown">
+                            <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" id="${dropdownId}" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-ellipsis-v"></i> Aksi
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="${dropdownId}">
+                                <li><a class="dropdown-item" href="/edit${row.id}"><i class="fas fa-edit me-2 text-warning"></i> Edit</a></li>
+                                <li><button class="dropdown-item delete-btn" data-id="${row.id}" data-delete-url="/laporan/${row.id}/delete" data-return-url="${window.location.pathname}"><i class="fas fa-trash me-2 text-danger"></i> Hapus</button></li>
+                            </ul>
+                        </div>`;
                     }
                 }
             ],
@@ -95,20 +92,17 @@ $(document).ready(function() {
                     orderable: false, 
                     searchable: false,
                     render: function(data, type, row, meta) {
-                        let editBtn = `<a href="/edit${row.id}" class="btn btn-sm btn-warning me-1" title="Edit">
-                            <i class="fas fa-edit"></i>
-                        </a>`;
+                        const dropdownId = 'dropdown-' + row.id;
                         
-                        let deleteBtn = `<button type="button" 
-                            class="btn btn-sm btn-danger delete-btn"
-                            data-id="${row.id}"
-                            data-delete-url="/laporan/${row.id}/delete"
-                            data-return-url="${window.location.pathname}"
-                            title="Hapus">
-                            <i class="fas fa-trash"></i>
-                        </button>`;
-                        
-                        return editBtn + deleteBtn;
+                        return `<div class="dropdown">
+                            <button class="btn btn-sm btn-secondary dropdown-toggle" type="button" id="${dropdownId}" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-ellipsis-v"></i> Aksi
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="${dropdownId}">
+                                <li><a class="dropdown-item" href="/edit${row.id}"><i class="fas fa-edit me-2 text-warning"></i> Edit</a></li>
+                                <li><button class="dropdown-item delete-btn" data-id="${row.id}" data-delete-url="/laporan/${row.id}/delete" data-return-url="${window.location.pathname}"><i class="fas fa-trash me-2 text-danger"></i> Hapus</button></li>
+                            </ul>
+                        </div>`;
                     }
                 }
             ],
