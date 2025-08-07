@@ -33,6 +33,24 @@ class laporan extends Model
         'Foto' => 'array',
     ];
 
+    /**
+     * Get array of valid photos (existing files)
+     *
+     * @return array
+     */
+    public function getValidPhotosAttribute()
+    {
+        // Cek apakah Foto adalah array dan tidak kosong
+        if (!empty($this->Foto) && is_array($this->Foto)) {
+            // Filter foto yang valid (berkas ada)
+            return collect($this->Foto)->filter(function($foto) {
+                return file_exists(public_path('images/' . $foto));
+            })->toArray();
+        }
+        
+        return [];
+    }
+
     public function penyelesaian()
     {
         return $this->hasOne(\App\Models\Penyelesaian::class, 'laporan_id');

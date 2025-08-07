@@ -116,10 +116,10 @@
             @foreach($laporan as $index => $item)
             <tr>
                 <td>{{ $index + 1 }}</td>
-                <td>{{ $item->created_at->format('d/m/Y') }}</td>
+                <td>{{ $item->created_at->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</td>
                 <td>
                     @if($item->penyelesaian && $item->penyelesaian->Tanggal)
-                        {{ \Carbon\Carbon::parse($item->penyelesaian->Tanggal)->format('d/m/Y') }}
+                        {{ \Carbon\Carbon::parse($item->penyelesaian->Tanggal)->locale('id')->isoFormat('dddd, D MMMM YYYY') }}
                     @else
                         -
                     @endif

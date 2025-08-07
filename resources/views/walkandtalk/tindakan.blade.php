@@ -95,6 +95,13 @@
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
+            <!-- Jika menampilkan tanggal yang sudah ada: -->
+            @if(isset($penyelesaian) && $penyelesaian->Tanggal)
+                <div class="mb-3">
+                    <label class="form-label">Tanggal Penyelesaian:</label>
+                    <p>{{ \Carbon\Carbon::parse($penyelesaian->Tanggal)->locale('id')->isoFormat('dddd, D MMMM YYYY') }}</p>
+                </div>
+            @endif
             <div class="mb-3">
                 <label for="Foto" class="form-label">Foto Penyelesaian:</label>
                 <input type="file" class="form-control @error('Foto.*') is-invalid @enderror" id="Foto" name="Foto[]" multiple>

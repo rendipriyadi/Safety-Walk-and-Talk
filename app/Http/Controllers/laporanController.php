@@ -317,7 +317,7 @@ class laporanController extends Controller
         return DataTables::of($query)
             ->addIndexColumn()
             ->editColumn('Tanggal', function ($laporan) {
-                return Carbon::parse($laporan->created_at)->format('d/m/Y');
+                return Carbon::parse($laporan->created_at)->locale('id')->isoFormat('dddd, D MMMM YYYY');
             })
             ->addColumn('foto', function ($laporan) {
                 // Kode yang sudah ada untuk menampilkan foto
@@ -363,7 +363,7 @@ class laporanController extends Controller
                 return e($description);
             })
             ->addColumn('tenggat_waktu', function ($laporan) {
-                return Carbon::parse($laporan->tenggat_waktu)->format('d/m/Y');
+                return Carbon::parse($laporan->tenggat_waktu)->locale('id')->isoFormat('dddd, D MMMM YYYY');
             })
             ->addColumn('status', function ($laporan) {
                 if ($laporan->status == 'Ditugaskan') {
@@ -400,6 +400,9 @@ class laporanController extends Controller
 
         return DataTables::of($query)
             ->addIndexColumn()
+            ->editColumn('Tanggal', function ($laporan) {
+                return Carbon::parse($laporan->created_at)->locale('id')->isoFormat('dddd, D MMMM YYYY');
+            })
             ->addColumn('foto', function ($laporan) {
                 // Kode yang sudah ada untuk menampilkan foto
                 if (!empty($laporan->Foto) && is_array($laporan->Foto)) {
@@ -442,7 +445,7 @@ class laporanController extends Controller
                 </div>';
             })
             ->addColumn('tenggat_waktu', function ($laporan) {
-                return Carbon::parse($laporan->tenggat_waktu)->format('d/m/Y');
+                return Carbon::parse($laporan->tenggat_waktu)->locale('id')->isoFormat('dddd, D MMMM YYYY');
             })
             ->addColumn('status', function ($laporan) {
                 if ($laporan->status == 'Ditugaskan') {
@@ -510,10 +513,7 @@ class laporanController extends Controller
         $laporan = laporan::with('penyelesaian')->find($id);
         
         if (!$laporan || !$laporan->penyelesaian) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Data penyelesaian tidak ditemukan.'
-            ]);
+            return response()->json(['success' => false]);
         }
 
         $penyelesaian = $laporan->penyelesaian;
@@ -527,8 +527,8 @@ class laporanController extends Controller
 
         return response()->json([
             'success' => true,
+            'Tanggal' => Carbon::parse($penyelesaian->Tanggal)->locale('id')->isoFormat('dddd, D MMMM YYYY'),
             'Foto' => $fotoUrls,
-            'Tanggal' => $penyelesaian->Tanggal ? Carbon::parse($penyelesaian->Tanggal)->format('d/m/Y') : null,
             'deskripsi_penyelesaian' => $penyelesaian->deskripsi_penyelesaian
         ]);
     }
@@ -537,55 +537,33 @@ class laporanController extends Controller
     public function downloadSejarah(Request $request)
     {
         try {
+            // Inisialisasi query
             $query = laporan::with(['area', 'penanggungJawab', 'penyelesaian'])
                 ->where('status', 'Selesai');
             
-            // Terapkan filter
+            // Terapkan filter yang sama dengan tampilan sejarah
             $query = $this->applyFilters($request, $query);
             
-            $laporan = $query->orderBy('created_at', 'desc')->get();
+            // Get data
+            $laporan = $query->get();
             
-            // Siapkan data foto valid
-            foreach ($laporan as $item) {
-                $item->validPhotos = [];
-                if (!empty($item->Foto) && is_array($item->Foto)) {
-                    foreach ($item->Foto as $foto) {
-                        if (file_exists(public_path('images/' . $foto))) {
-                            $item->validPhotos[] = $foto;
-                        }
-                    }
-                }
-                
-                if ($item->penyelesaian) {
-                    $item->penyelesaian->validPhotos = [];
-                    if (!empty($item->penyelesaian->Foto) && is_array($item->penyelesaian->Foto)) {
-                        foreach ($item->penyelesaian->Foto as $foto) {
-                            if (file_exists(public_path('images/' . $foto))) {
-                                $item->penyelesaian->validPhotos[] = $foto;
-                            }
-                        }
-                    }
-                }
-            }
-            
-            // Format periode untuk judul laporan
-            $periode = '';
+            // Format periode untuk judul
+            $periode = 'Semua Waktu';
             if ($request->filled('start_date') && $request->filled('end_date')) {
-                $startDate = Carbon::parse($request->start_date)->format('d/m/Y');
-                $endDate = Carbon::parse($request->end_date)->format('d/m/Y');
+                $startDate = Carbon::parse($request->start_date)->locale('id')->isoFormat('D MMMM YYYY');
+                $endDate = Carbon::parse($request->end_date)->locale('id')->isoFormat('D MMMM YYYY');
                 $periode = $startDate . ' - ' . $endDate;
-            } else {
-                $periode = 'Semua Waktu';
             }
             
-            $pdf = PDF::loadView('walkandtalk.pdf.laporan-selesai', [
-                'laporan' => $laporan,
-                'periode' => $periode
-            ]);
+            // Generate PDF
+            $pdf = PDF::loadView('walkandtalk.pdf.laporan-selesai', compact('laporan', 'periode'));
+            $pdf->setPaper('a4', 'landscape');
             
             return $pdf->download('Laporan-Safety-Walk-and-Talk-' . date('Y-m-d') . '.pdf');
         } catch (\Exception $e) {
-            return back()->with('error', 'Gagal mengunduh laporan: ' . $e->getMessage());
+            // Log error
+            \Log::error('PDF Generation Error: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Gagal mengunduh laporan: ' . $e->getMessage());
         }
     }
 

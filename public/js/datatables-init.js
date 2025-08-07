@@ -210,3 +210,20 @@ $(document).ready(function() {
         });
     });
 });
+
+// Jika ada fungsi formatting tanggal di JavaScript, ubah juga:
+
+// Contoh fungsi formatter untuk tanggal Indonesia
+function formatTanggalIndonesia(tanggal) {
+    if (!tanggal) return '-';
+    
+    // Gunakan library seperti moment.js jika tersedia
+    const options = { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+    };
+    
+    return new Date(tanggal).toLocaleDateString('id-ID', options);
+}
