@@ -125,9 +125,17 @@
                     @endif
                 </td>
                 <td>
-                    {{ $item->area->name ?? '-' }}
-                    @if($item->penanggungJawab)
-                    <br><small>{{ $item->penanggungJawab->station }} - {{ $item->penanggungJawab->name }}</small>
+                    @if($item->area)
+                        @if($item->penanggungJawab && strtolower($item->area->name) !== strtolower($item->penanggungJawab->station))
+                            {{ $item->area->name }} ({{ $item->penanggungJawab->station }})
+                        @else
+                            {{ $item->area->name }}
+                        @endif
+                        @if($item->penanggungJawab)
+                        <br><small>{{ $item->penanggungJawab->name }}</small>
+                        @endif
+                    @else
+                        -
                     @endif
                 </td>
                 <td>{{ $item->kategori_masalah }}</td>

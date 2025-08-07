@@ -334,12 +334,28 @@ class laporanController extends Controller
                 return '<span class="badge bg-secondary">Tidak ada foto</span>';
             })
             ->addColumn('departemen', function ($laporan) {
-                // Menggunakan struktur baru (area & penanggung_jawab)
                 $html = '';
                 if ($laporan->area) {
-                    $html .= '<span class="fw-bold">' . $laporan->area->name . '</span>';
+                    $areaName = $laporan->area->name;
+                    
                     if ($laporan->penanggungJawab) {
-                        $html .= '<br><small>' . $laporan->penanggungJawab->station . '</small>';
+                        $stationName = $laporan->penanggungJawab->station;
+                        
+                        // Jika area dan station sama persis, tampilkan hanya area
+                        if (strtolower($areaName) === strtolower($stationName)) {
+                            $html = '<span class="fw-bold">' . $areaName . '</span>';
+                        } 
+                        // Jika station sudah termasuk area (misalnya QC LV sudah mencakup QC), tampilkan format Area (Station)
+                        else if (stripos($stationName, $areaName) !== false) {
+                            $html = '<span class="fw-bold">' . $areaName . ' (' . $stationName . ')</span>';
+                        } 
+                        // Format umum: Area (Station)
+                        else {
+                            $html = '<span class="fw-bold">' . $areaName . ' (' . $stationName . ')</span>';
+                        }
+                    } else {
+                        // Jika tidak ada station, tampilkan hanya area
+                        $html = '<span class="fw-bold">' . $areaName . '</span>';
                     }
                 }
                 return $html;
@@ -429,12 +445,28 @@ class laporanController extends Controller
                 return '<span class="badge bg-secondary">Tidak ada foto</span>';
             })
             ->addColumn('departemen', function ($laporan) {
-                // Menggunakan struktur baru (area & penanggung_jawab)
                 $html = '';
                 if ($laporan->area) {
-                    $html .= '<span class="fw-bold">' . $laporan->area->name . '</span>';
+                    $areaName = $laporan->area->name;
+                    
                     if ($laporan->penanggungJawab) {
-                        $html .= '<br><small>' . $laporan->penanggungJawab->station . '</small>';
+                        $stationName = $laporan->penanggungJawab->station;
+                        
+                        // Jika area dan station sama persis, tampilkan hanya area
+                        if (strtolower($areaName) === strtolower($stationName)) {
+                            $html = '<span class="fw-bold">' . $areaName . '</span>';
+                        } 
+                        // Jika station sudah termasuk area (misalnya QC LV sudah mencakup QC), tampilkan format Area (Station)
+                        else if (stripos($stationName, $areaName) !== false) {
+                            $html = '<span class="fw-bold">' . $areaName . ' (' . $stationName . ')</span>';
+                        } 
+                        // Format umum: Area (Station)
+                        else {
+                            $html = '<span class="fw-bold">' . $areaName . ' (' . $stationName . ')</span>';
+                        }
+                    } else {
+                        // Jika tidak ada station, tampilkan hanya area
+                        $html = '<span class="fw-bold">' . $areaName . '</span>';
                     }
                 }
                 return $html;
