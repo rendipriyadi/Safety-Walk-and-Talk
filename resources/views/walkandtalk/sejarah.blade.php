@@ -69,15 +69,15 @@
 <div class="modal fade description-modal" id="descriptionModal" tabindex="-1" aria-labelledby="descriptionModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="descriptionModalLabel">Detail Deskripsi Masalah</h5>
+      <div class="modal-header py-2">
+        <h5 class="modal-title fs-6" id="descriptionModalLabel">Detail Deskripsi Masalah</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
-      <div class="modal-body" id="descriptionModalBody">
+      <div class="modal-body small" id="descriptionModalBody">
         <!-- Content will be loaded dynamically -->
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Tutup</button>
+      <div class="modal-footer py-1">
+        <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Tutup</button>
       </div>
     </div>
   </div>

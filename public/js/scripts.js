@@ -3,66 +3,102 @@ document.addEventListener('DOMContentLoaded', function () {
     const layoutSidenav = document.getElementById('layoutSidenav');
     const sidebarClose = document.getElementById('sidebarClose');
     const sidenavNav = document.getElementById('layoutSidenav_nav');
+    const content = document.getElementById('layoutSidenav_content');
     const body = document.body;
     let windowWidth = window.innerWidth;
+    
+    // Create overlay for mobile
+    const overlay = document.createElement('div');
+    overlay.className = 'sidebar-overlay';
+    document.body.appendChild(overlay);
 
-    // Initialize sidebar state from localStorage
-    const savedState = localStorage.getItem('sb|sidebar-toggle');
-    if (savedState === 'true') {
-        body.classList.add('sb-sidenav-toggled');
-        sidenavNav.classList.add('sb-sidenav-toggled');
-    } else {
-        body.classList.remove('sb-sidenav-toggled');
-        sidenavNav.classList.remove('sb-sidenav-toggled');
+    // Initialize sidebar state based on screen size
+    function initSidebar() {
+        if (windowWidth < 768) {
+            // Mobile: sidebar always hidden initially
+            body.classList.remove('sb-sidenav-toggled');
+        } else {
+            // Desktop: use saved state or default open
+            const savedState = localStorage.getItem('sb|sidebar-toggle');
+            if (savedState === 'true') {
+                body.classList.add('sb-sidenav-toggled');
+            } else {
+                body.classList.remove('sb-sidenav-toggled');
+            }
+        }
     }
 
+    // Toggle sidebar state
+    function toggleSidebar() {
+        const isMobile = windowWidth < 768;
+        
+        if (isMobile) {
+            // Mobile behavior (reverse logic - toggled means sidebar is visible)
+            if (body.classList.contains('sb-sidenav-toggled')) {
+                body.classList.remove('sb-sidenav-toggled');
+            } else {
+                body.classList.add('sb-sidenav-toggled');
+            }
+        } else {
+            // Desktop behavior
+            if (body.classList.contains('sb-sidenav-toggled')) {
+                body.classList.remove('sb-sidenav-toggled');
+                localStorage.setItem('sb|sidebar-toggle', 'false');
+            } else {
+                body.classList.add('sb-sidenav-toggled');
+                localStorage.setItem('sb|sidebar-toggle', 'true');
+            }
+        }
+    }
+
+    initSidebar();
+
+    // Event listeners
     if (sidebarToggle) {
         sidebarToggle.addEventListener('click', function (e) {
             e.preventDefault();
-            e.stopPropagation(); // Prevent event from bubbling up
-            body.classList.toggle('sb-sidenav-toggled');
-            sidenavNav.classList.toggle('sb-sidenav-toggled');
-
-            // Save state to localStorage
-            localStorage.setItem('sb|sidebar-toggle', body.classList.contains('sb-sidenav-toggled'));
+            e.stopPropagation();
+            toggleSidebar();
         });
     }
 
     if (sidebarClose) {
         sidebarClose.addEventListener('click', function (e) {
             e.preventDefault();
-            e.stopPropagation(); // Prevent event from bubbling up
-            body.classList.remove('sb-sidenav-toggled');
-            sidenavNav.classList.remove('sb-sidenav-toggled');
-
-            // Save state to localStorage
-            localStorage.setItem('sb|sidebar-toggle', 'false');
+            e.stopPropagation();
+            if (windowWidth < 768) {
+                body.classList.remove('sb-sidenav-toggled');
+            } else {
+                body.classList.add('sb-sidenav-toggled');
+                localStorage.setItem('sb|sidebar-toggle', 'true');
+            }
         });
     }
 
-    // Update window width when resizing
-    window.addEventListener('resize', function() {
-        windowWidth = window.innerWidth;
-        
-        // Auto-close sidebar on mobile when window is resized to mobile size
+    // Overlay click handler for mobile
+    overlay.addEventListener('click', function() {
         if (windowWidth < 768 && body.classList.contains('sb-sidenav-toggled')) {
             body.classList.remove('sb-sidenav-toggled');
-            sidenavNav.classList.remove('sb-sidenav-toggled');
-            localStorage.setItem('sb|sidebar-toggle', 'false');
         }
     });
 
-    // Close sidebar when clicking outside on mobile
-    document.addEventListener('click', function (e) {
-        if (
-            windowWidth < 768 &&
-            body.classList.contains('sb-sidenav-toggled') &&
-            sidenavNav && !sidenavNav.contains(e.target) &&
-            sidebarToggle && !sidebarToggle.contains(e.target)
-        ) {
+    // Update window width when resizing
+    window.addEventListener('resize', function() {
+        const oldWidth = windowWidth;
+        windowWidth = window.innerWidth;
+        
+        // Transition from desktop to mobile
+        if (oldWidth >= 768 && windowWidth < 768) {
             body.classList.remove('sb-sidenav-toggled');
-            sidenavNav.classList.remove('sb-sidenav-toggled');
-            localStorage.setItem('sb|sidebar-toggle', 'false');
+        } 
+        // Transition from mobile to desktop
+        else if (oldWidth < 768 && windowWidth >= 768) {
+            const savedState = localStorage.getItem('sb|sidebar-toggle');
+            if (savedState === 'true') {
+                body.classList.add('sb-sidenav-toggled');
+            } else {
+                body.classList.remove('sb-sidenav-toggled');
+            }
         }
     });
 
@@ -81,42 +117,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const now = new Date();
         const dateTimeString = now.toLocaleDateString('id-ID', options)
-            .replace(/\./g, ':')  // Ganti titik dengan titik dua untuk format waktu
-            .replace('pukul', ''); // Hapus kata "pukul" dari output
-        document.querySelector('.datetime').textContent = dateTimeString;
+            .replace(/\./g, ':')
+            .replace('pukul', '');
+        
+        const datetimeElement = document.querySelector('.datetime');
+        if (datetimeElement) {
+            datetimeElement.textContent = dateTimeString;
+        }
     }
 
-    // Update immediately and then every second
+    // Update datetime immediately and then every second
     if (document.querySelector('.datetime')) {
         updateDateTime();
         setInterval(updateDateTime, 1000);
     }
 
-    var modalFoto = document.getElementById('modalFotoFull');
-    var imgPreview = document.getElementById('imgPreviewFull');
-    document.querySelectorAll('img[data-bs-toggle="modal"][data-bs-target="#modalFotoFull"]').forEach(function (img) {
-        img.addEventListener('click', function () {
-            var src = this.getAttribute('data-img-src');
-            imgPreview.src = src;
-        });
-    });
-    // Bersihkan src saat modal ditutup (opsional)
-    if (modalFoto) {
-        modalFoto.addEventListener('hidden.bs.modal', function () {
-            imgPreview.src = '';
-        });
-    }
-
-    // Perbaikan untuk dropdown panjang di mobile
-    const kategoriSelects = document.querySelectorAll('select#kategori_masalah, select#kategori');
-    if (kategoriSelects.length) {
-        kategoriSelects.forEach(select => {
-            select.addEventListener('change', function () {
-                // Auto-scroll untuk memastikan opsi yang dipilih terlihat
-                if (window.innerWidth < 576) {
-                    this.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
-            });
-        });
-    }
+    // Fix scroll issues on page load
+    setTimeout(function() {
+        window.scrollTo(0, 0);
+    }, 100);
 });

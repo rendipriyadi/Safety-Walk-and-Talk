@@ -1,1091 +1,405 @@
-/* Siemens Industrial Experience Design System overrides */
+/* Siemens Industrial Experience Design System - Layout Optimization */
 
-/* Font */
-body, html {
-    font-family: 'Siemens Sans', Arial, Helvetica, sans-serif;
-    background-color: #f5f7fa;
-    color: #222;
-}
-
-/* Siemens Colors */
+/* Font dan Ukuran Dasar */
 :root {
-    --siemens-blue: #009999;
-    --siemens-dark: #003638;
-    --siemens-light: #e5f6f6;
-    --siemens-grey: #f5f7fa;
-    --siemens-border: #d1e0e0;
-    --siemens-success: #00b398;
-    --siemens-warning: #ffc107;
-    --siemens-danger: #e60000;
+  /* Warna dasar */
+  --siemens-primary: #00205c;
+  --siemens-secondary: #00adee;
+  --siemens-blue-gradient: linear-gradient(135deg, #00205c 0%, #0078d6 100%);
+  --siemens-dark: #001a4b;
+  --siemens-light: #e5f6f6;
+  --siemens-border: #d1dbe4;
+  --siemens-grey: #f5f7fa;
+  --siemens-success: #00b398;
+  --siemens-warning: #ffc107;
+  --siemens-danger: #e60000;
+  
+  /* Ukuran font */
+  --font-size-base: 0.82rem;
+  --font-size-sm: 0.72rem;
+  --font-size-lg: 0.9rem;
+  
+  /* Spacing */
+  --spacing-xs: 0.2rem;
+  --spacing-sm: 0.4rem;
+  --spacing-md: 0.6rem;
+  --spacing-lg: 0.8rem;
+  
+  /* Layout structure */
+  --sidebar-width: 200px;
+  --sidebar-width-collapsed: 0px;
+  --header-height: 48px;
+  --footer-height: 24px;
+  --content-padding-x: 0.8rem;
+  --content-padding-y: 0.8rem;
+  
+  /* Radius */
+  --border-radius-sm: 0.2rem;
+  --border-radius-md: 0.3rem;
+  --border-radius-lg: 0.4rem;
 }
 
-/* Navbar */
-.sb-topnav {
-    background: var(--siemens-blue) !important;
-    color: #fff;
-    border-bottom: 2px solid var(--siemens-dark);
-}
-.navbar-brand {
-    color: #fff !important;
-    font-family: 'Siemens Sans', Arial, Helvetica, sans-serif;
-    font-weight: 700;
-    letter-spacing: 0.5px;
+body, html {
+  font-family: Arial, sans-serif;
+  font-size: var(--font-size-base);
+  line-height: 1.35;
+  background-color: #f8f9fc;
+  color: #222;
 }
 
-/* Sidebar */
-#layoutSidenav_nav {
-    background: var(--siemens-dark);
-}
-.sb-sidenav .nav-link {
-    color: #e5f6f6;
-    border-radius: 8px;
-    margin-bottom: 4px;
-    font-weight: 500;
-}
-.sb-sidenav .nav-link.active, .sb-sidenav .nav-link:hover {
-    background: var(--siemens-blue);
-    color: #fff;
-}
-
-/* Card */
-.card, .filter-panel {
-    border-radius: 16px;
-    box-shadow: 0 2px 8px rgba(0,153,153,0.08);
-    border: 1px solid var(--siemens-border);
-    background: #fff;
-}
-
-/* Button */
-.btn-primary, .btn-purple {
-    background: var(--siemens-blue);
-    border-color: var(--siemens-blue);
-    color: #fff;
-    border-radius: 8px;
-    font-weight: 600;
-    letter-spacing: 0.2px;
-}
-.btn-primary:hover, .btn-purple:hover {
-    background: #007a7a;
-    border-color: #007a7a;
-}
-.btn-secondary {
-    background: var(--siemens-dark);
-    border-color: var(--siemens-dark);
-    color: #fff;
-    border-radius: 8px;
-}
-.btn-danger {
-    background: var(--siemens-danger);
-    border-color: var(--siemens-danger);
-    color: #fff;
-    border-radius: 8px;
-}
-.btn:focus {
-    box-shadow: 0 0 0 0.2rem rgba(0,153,153,0.15);
-}
-
-/* Table */
-.table {
-    border-radius: 12px;
-    overflow: hidden;
-    background: #fff;
-}
-.table thead th {
-    background: var(--siemens-light);
-    color: var(--siemens-dark);
-    font-weight: 700;
-    border-bottom: 2px solid var(--siemens-blue);
-}
-.table-striped > tbody > tr:nth-of-type(odd) {
-    background: var(--siemens-grey);
-}
-.table-bordered {
-    border: 1px solid var(--siemens-border);
-}
-.table td, .table th {
-    border-color: var(--siemens-border);
-}
-
-/* Form */
-.form-control, .form-select {
-    border-radius: 8px;
-    border: 1px solid var(--siemens-border);
-    font-size: 1rem;
-    background: #f5f7fa;
-}
-.form-control:focus, .form-select:focus {
-    border-color: var(--siemens-blue);
-    box-shadow: 0 0 0 0.1rem rgba(0,153,153,0.15);
-}
-
-/* Modal */
-.modal-content {
-    border-radius: 16px;
-    border: 1px solid var(--siemens-border);
-    box-shadow: 0 8px 32px rgba(0,153,153,0.12);
-}
-.modal-header {
-    border-bottom: 1px solid var(--siemens-border);
-}
-.modal-footer {
-    border-top: 1px solid var(--siemens-border);
-}
-
-/* Toast */
-#mainToast {
-    border-radius: 12px;
-    background: #fff;
-    border: 1px solid var(--siemens-border);
-    box-shadow: 0 4px 16px rgba(0,153,153,0.10);
-}
-.toast.bg-danger .toast-body {
-    color: var(--siemens-danger);
-}
-.toast.bg-success .toast-body {
-    color: var(--siemens-success);
-}
-
-/* Badge */
-.badge {
-    border-radius: 6px;
-    font-weight: 600;
-    padding: 0.4em 0.9em;
-    font-size: 0.95em;
-}
-.badge.bg-success { background: var(--siemens-success) !important; }
-.badge.bg-danger { background: var(--siemens-danger) !important; }
-.badge.bg-warning { background: var(--siemens-warning) !important; color: #222 !important; }
-.badge.bg-secondary { background: var(--siemens-dark) !important; }
-
-/* Responsive */
-@media (max-width: 767.98px) {
-    .container-fluid, main {
-        padding: 8px !important;
-    }
-    .card, .filter-panel {
-        border-radius: 10px;
-        box-shadow: 0 1px 4px rgba(0,153,153,0.10);
-    }
-    .table {
-        font-size: 0.95em;
-    }
-    .modal-content {
-        border-radius: 10px;
-    }
-}
-
-/* Sidebar background color */
-.sb-sidenav {
-    background-color: #343a40;
-}
-
-/* Sidebar styling */
+/* ===== LAYOUT STRUCTURE ===== */
 #layoutSidenav {
-    display: flex;
-    min-height: 100vh;
-    height: 100%;
+  display: flex;
+  position: fixed;
+  top: var(--header-height);
+  bottom: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
 }
 
+/* ===== NAVBAR ===== */
+.sb-topnav {
+  background: var(--siemens-primary) !important;
+  color: #fff;
+  height: var(--header-height);
+  padding: 0 0.8rem !important;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1030;
+}
+
+.navbar-brand {
+  color: #fff !important;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  font-size: 1.1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: calc(100vw - 100px);
+}
+
+.navbar-brand img {
+  height: 24px !important;
+  margin-right: 6px;
+}
+
+/* ===== SIDEBAR ===== */
 #layoutSidenav_nav {
-    width: 250px;
-    flex-shrink: 0;
-    background-color: #343a40;
-    height: calc(100vh - 56px); /* 56px = tinggi navbar */
-    position: fixed;
-    left: 0;
-    top: 56px; /* Mulai di bawah navbar */
-    bottom: 0;
-    z-index: 1020; /* Di bawah navbar */
-    overflow-y: auto;
-    transition: top 0.2s;
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  position: fixed;
+  height: calc(100vh - var(--header-height));
+  z-index: 1020;
+  left: 0;
+  top: var(--header-height);
+  transition: transform 0.3s ease;
+  box-shadow: 2px 0 5px rgba(0,0,0,0.1);
 }
 
+.sb-sidenav {
+  background: var(--siemens-blue-gradient);
+  color: white;
+  height: calc(100vh - var(--header-height));
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.sb-sidenav-menu {
+  flex-grow: 1;
+  padding-top: 0.4rem;
+}
+
+.sb-sidenav .nav-link {
+  color: rgba(255,255,255,0.85);
+  padding: 0.5rem 0.8rem;
+  border-radius: 0;
+  margin: 0;
+  font-weight: 500;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  border-left: 3px solid transparent;
+}
+
+.sb-sidenav .nav-link.active, 
+.sb-sidenav .nav-link:hover {
+  background: rgba(255,255,255,0.1);
+  color: #fff;
+  border-left: 3px solid #ffffff;
+}
+
+.sb-nav-link-icon {
+  width: 20px;
+  color: rgba(255,255,255,0.7);
+  margin-right: 6px;
+  text-align: center;
+}
+
+/* ===== MAIN CONTENT ===== */
 #layoutSidenav_content {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    background-color: #f8f9fa;
-    margin-left: 250px;
-    padding-top: 56px; /* Agar konten tidak tertutup navbar */
+  margin-left: var(--sidebar-width);
+  width: calc(100% - var(--sidebar-width));
+  flex-grow: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  transition: margin-left 0.3s ease, width 0.3s ease;
 }
 
-/* Sidebar toggle */
+.content-wrapper {
+  padding: var(--content-padding-y) var(--content-padding-x);
+  flex-grow: 1;
+}
+
+.container-fluid {
+  padding: 0.6rem 0.8rem;
+  width: 100%;
+}
+
+/* ===== SIDEBAR TOGGLED STATE ===== */
 .sb-sidenav-toggled #layoutSidenav_nav {
-    display: none;
+  transform: translateX(-100%);
 }
 
 .sb-sidenav-toggled #layoutSidenav_content {
-    margin-left: 0;
+  margin-left: 0 !important;
+  width: 100% !important;
 }
 
-/* Sidebar menu */
-.sb-sidenav-menu {
-    padding-top: 20px;
+/* ===== CARD STRUCTURE ===== */
+.card, .filter-panel {
+  border-radius: var(--border-radius-md);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  border: 1px solid var(--siemens-border);
+  background: #fff;
+  margin-bottom: 0.8rem;
 }
 
-/* Sidebar link styling */
-.sb-sidenav .nav-link {
-    color: #adb5bd;
-    font-size: 14px;
-    padding: 10px 15px;
-    display: flex;
-    align-items: center;
+.card-header {
+  padding: 0.5rem 0.8rem;
+  background-color: #f8f9fc;
+  border-bottom: 1px solid var(--siemens-border);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
 }
 
-.sb-sidenav .nav-link:hover {
-    color: #ffffff;
-    background-color: #495057;
-    border-radius: 4px;
+.card-body {
+  padding: 0.8rem;
 }
 
-/* Sidebar icons */
-.sb-nav-link-icon {
-    margin-right: 10px;
-    font-size: 16px;
+/* ===== DASHBOARD LAYOUT ===== */
+.dashboard-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.8rem;
 }
 
-/* Sidebar heading styling */
-.sb-sidenav-menu-heading {
-    color: #ced4da;
-    font-size: 12px;
-    text-transform: uppercase;
-    margin-top: 10px;
-    margin-bottom: 10px;
-    padding-left: 15px;
-}
-
-/* Navbar brand styling */
-.navbar-brand {
-    font-size: 18px;
-    font-weight: bold;
-    color: #ffffff !important;
-}
-
-/* Navbar harus selalu di atas sidebar */
-.sb-topnav {
-    z-index: 1040 !important;
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    width: 100%;
-}
-
-/* Pastikan body dan html menggunakan 100% tinggi */
-html, body {
-    height: 100%;
-    margin: 0;
-    padding: 0;
-}
-
-/* Main content harus memenuhi sisa ruang */
-main {
-    flex-grow: 1;
-    padding: 20px;
-    background-color: #f8f9fa;
-}
-
-/* Footer tetap di bagian bawah */
-footer {
-    background-color: #f8f9fa;
-    padding: 10px 0;
-    font-size: 14px;
-    color: #6c757d;
-}
-
-/* Foto di modal */
-.modal-photo {
-    width: 100%;
-    max-width: 400px;
-    height: auto;
-    display: block;
-    margin: 0 auto;
-}
-
-/* Dashboard Cards */
 .dashboard-cards {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
-    margin-bottom: 2rem;
-}
-
-@media (max-width: 991.98px) {
-    .dashboard-cards {
-        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    }
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.8rem;
+  margin-bottom: 0.8rem;
 }
 
 .stats-card {
-    background: white;
-    border-radius: 8px;
-    padding: 1.5rem;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    transition: transform 0.2s;
-}
-
-.stats-card:hover {
-    transform: translateY(-2px);
+  background: #fff;
+  border-radius: var(--border-radius-md);
+  padding: 0.8rem;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  border: 1px solid var(--siemens-border);
 }
 
 .stats-card h3 {
-    color: #6c757d;
-    font-size: 0.9rem;
-    margin-bottom: 0.5rem;
+  font-size: var(--font-size-sm);
+  color: #6c757d;
+  margin-bottom: 0.4rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-weight: 600;
 }
 
 .stats-card .number {
-    font-size: 2rem;
-    font-weight: bold;
-    color: #0d6efd;
+  font-size: 1.5rem;
+  font-weight: 600;
 }
 
-/* Datetime styling */
-.datetime {
-    font-size: 1.5rem;
-    color: #6c757d;
-    font-weight: normal;
+/* ===== FORM LAYOUT ===== */
+.form-group {
+  margin-bottom: 0.6rem;
 }
 
-/* Status badges */
-.badge {
-    font-size: 0.875rem;
-    font-weight: 500;
-    padding: 0.5em 0.8em;
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
 }
 
-/* Ensure consistent badge sizes */
-td .badge {
-    min-width: 100px;
-    display: inline-block;
-    text-align: center;
+.form-col {
+  flex: 1 0 0%;
+  min-width: 200px;
 }
 
-/* Hover effect for badges */
-.badge:hover {
-    opacity: 0.9;
+/* ===== TABLE LAYOUT ===== */
+.table-responsive {
+  overflow-x: auto;
+  margin-bottom: 0.8rem;
 }
 
-/* Camera container styling */
-#cameraContainer {
-    text-align: center;
+.table-wrapper {
+  position: relative;
 }
 
-#cameraContainer video {
-    width: 100%;
-    max-width: 350px;
-    border-radius: 8px;
-    background: #000;
+.table-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.6rem;
 }
 
-/* Toast Styling */
-.toast-container {
-    min-width: 320px;
-    max-width: 90vw;
+.table-filter {
+  flex: 0 0 auto;
 }
 
-#mainToast {
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+.table-search {
+  flex: 0 0 auto;
 }
 
-#mainToast .toast-body {
-    padding: 0.75rem 0;
-    font-size: 0.95rem;
-    line-height: 1.5;
-}
-
-.toast {
-    background-color: white !important;
-    min-width: 300px;
-}
-
-.toast.bg-danger .toast-body {
-    color: #dc3545;
-}
-
-.toast.bg-success .toast-body {
-    color: #198754;
-}
-
-.toast-body {
-    font-size: 0.95rem;
-    padding: 0.75rem 1rem;
-}
-
-#mainToastIcon {
-    width: 24px;
-    text-align: center;
-}
-
-/* Responsive Toast */
-@media (max-width: 576px) {
-    .toast-container {
-        width: 90vw;
-    }
-    
-    #mainToast .toast-body {
-        font-size: 0.875rem;
-    }
-}
-
-/* Responsive adjustments */
-@media (max-width: 991.98px) {
-    .d-flex.justify-content-between.align-items-center {
-        flex-direction: column;
-        align-items: start !important;
-        gap: 1rem;
-    }
-    .d-flex.align-items-center {
-        flex-wrap: wrap;
-        gap: 0.5rem;
-    }
-    .datetime {
-        font-size: 1.2rem;
-    }
-    .mx-3 {
-        display: none; /* Sembunyikan pemisah di mobile */
-    }
-    td .badge {
-        min-width: 80px;
-        font-size: 0.75rem;
-    }
-    #layoutSidenav_nav {
-        width: 200px;
-        height: calc(100vh - 56px);
-        top: 56px;
-        left: 0;
-        position: fixed;
-        z-index: 1020;
-    }
-    #layoutSidenav_content {
-        margin-left: 0;
-        padding-top: 56px;
-    }
-}
-
-@media (max-width: 600px) {
-    .modal-photo {
-        max-width: 90vw;
-    }
-}
-
-/* Card Colors */
-.card-blue .number { color: #0d6efd; }
-.card-green .number { color: #198754; }
-.card-yellow .number { color: #ffc107; }
-.card-red .number { color: #dc3545; }
-
-tr.shown {
-    background-color: #f1f3f4;
-}
-.dataTables_wrapper .child {
-    background: #f8f9fa;
-    border-left: 3px solid #0d6efd;
-    border-radius: 0 0 8px 8px;
-    padding: 0;
-}
-.dataTables_wrapper .child .p-3 {
-    margin: 0;
-}
-
-/* Add custom button color */
-.btn-purple {
-    color: #fff;
-    background-color: #6f42c1;
-    border-color: #6f42c1;
-}
-
-.btn-purple:hover {
-    color: #fff;
-    background-color: #5e35b1;
-    border-color: #5e35b1;
-}
-
-.btn-purple:focus {
-    box-shadow: 0 0 0 0.25rem rgba(111, 66, 193, 0.5);
-}
-
-/* Filter Panel as Card */
+/* ===== FILTER PANEL STRUCTURE ===== */
 .filter-panel {
-    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
-    border-radius: 12px;
-    margin-bottom: 1rem;
-    background: #fff;
-    position: static !important;
-    min-width: 0;
-    max-width: 100%;
-    z-index: 1;
-    padding: 0;
-}
-
-.filter-panel .card-header {
-    border-radius: 12px 12px 0 0;
-}
-
-.filter-panel .btn-close {
-    display: none !important;
-}
-
-.floating-filter-panel,
-.floating-filter-overlay {
-    display: none !important;
-}
-
-.filter-panel .toggle-filter {
-    color: #0d6efd;
-    font-size: 1.2rem;
-}
-
-.filter-panel .toggle-filter:focus {
-    outline: none;
-    box-shadow: none;
-}
-
-.filter-panel.collapsed .toggle-filter i {
-    transform: rotate(0deg);
-    transition: transform 0.2s;
-}
-
-.filter-panel:not(.collapsed) .toggle-filter i {
-    transform: rotate(180deg);
-    transition: transform 0.2s;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
 }
 
 .filter-body {
-    padding: 1rem;
-    transition: max-height 0.3s ease, padding 0.3s;
-    overflow: hidden;
-    max-height: 1000px;
+  padding: 0.8rem;
+  transition: max-height 0.3s ease, padding 0.3s ease;
 }
+
 .filter-panel.collapsed .filter-body {
-    max-height: 0 !important;
-    padding: 0 !important;
-    overflow: hidden;
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  overflow: hidden;
 }
+
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin-bottom: 0.6rem;
+}
+
+.filter-item {
+  flex: 1 0 200px;
+}
+
+/* ===== RESPONSIVE ADJUSTMENTS ===== */
+@media (max-width: 991.98px) {
+  :root {
+    --sidebar-width: 180px;
+  }
+}
+
 @media (max-width: 767.98px) {
-    .filter-panel .filter-body {
-        max-height: 0;
-        padding: 0;
-        display: none;
-    }
-    .filter-panel.expanded .filter-body {
-        display: block;
-        max-height: 1000px;
-        padding: 1rem;
-    }
+  :root {
+    --sidebar-width: 200px;
+    --content-padding-x: 0.6rem;
+    --content-padding-y: 0.6rem;
+  }
+  
+  /* Default state pada mobile adalah sidebar tersembunyi */
+  #layoutSidenav_nav {
+    transform: translateX(-100%);
+  }
+  
+  #layoutSidenav_content {
+    margin-left: 0 !important;
+    width: 100% !important;
+  }
+  
+  /* Saat toggled, tampilkan sidebar */
+  .sb-sidenav-toggled #layoutSidenav_nav {
+    transform: translateX(0);
+  }
+  
+  .dashboard-cards {
+    grid-template-columns: 1fr;
+  }
+  
+  .form-row {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  
+  .form-col {
+    flex-basis: 100%;
+  }
 }
 
-/* Filter Responsive Styles */
+/* Card grid for responsive layouts */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0.8rem;
+}
+
+/* Two-column layout for wider screens */
+.two-col-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
 @media (max-width: 767.98px) {
-    .filter-panel .row > div {
-        margin-bottom: 1rem;
-    }
-    
-    .filter-panel .input-group {
-        flex-direction: column;
-    }
-    
-    .filter-panel .input-group-text {
-        margin: 0.5rem 0;
-        width: 100%;
-        border-radius: 0.25rem;
-    }
-    
-    .filter-panel .input-group > .form-control {
-        border-radius: 0.25rem !important;
-    }
+  .two-col-layout {
+    grid-template-columns: 1fr;
+  }
 }
 
-/* Floating Filter Panel */
-.floating-filter-panel {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 1055;
-    min-width: 340px;
-    max-width: 95vw;
-    background: #fff;
-    border-radius: 16px;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
-    transition: all 0.2s;
-    padding: 0;
-    overflow: visible;
-}
-@media (max-width: 600px) {
-    .floating-filter-panel {
-        min-width: 98vw;
-        max-width: 99vw;
-        border-radius: 10px;
-    }
+/* Space utilities */
+.mb-sm { margin-bottom: 0.4rem; }
+.mb-md { margin-bottom: 0.8rem; }
+.mb-lg { margin-bottom: 1.2rem; }
+
+.mt-sm { margin-top: 0.4rem; }
+.mt-md { margin-top: 0.8rem; }
+.mt-lg { margin-top: 1.2rem; }
+
+/* Footer */
+footer {
+  height: var(--footer-height);
+  font-size: 0.7rem;
+  background-color: #f5f7fa !important;
+  border-top: 1px solid #e9ecef;
+  padding: 0 !important;
 }
 
-/* Overlay for mobile */
-.floating-filter-overlay {
-    position: fixed;
-    top: 0; left: 0; right: 0; bottom: 0;
-    background: rgba(0,0,0,0.15);
-    z-index: 1054;
-    display: none;
+/* Mobile sidebar overlay */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  top: var(--header-height);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 1015;
 }
 
-/* Tambahkan di public/css/styles.css */
-#filterIconBtn {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    margin-left: 8px;
-    margin-bottom: 4px;
-}
-@media (max-width: 600px) {
-    #filterIconBtn {
-        width: 44px;
-        height: 44px;
-        font-size: 1.2rem;
-        margin-bottom: 8px;
-    }
-}
-
-/* Mobile Optimizations */
-@media (max-width: 768px) {
-    .dashboard-cards {
-        grid-template-columns: 1fr;
-        gap: 0.75rem;
-    }
-
-    .stats-card {
-        padding: 1rem;
-    }
-
-    .datetime {
-        font-size: 1.2rem;
-    }
-
-    .table-responsive {
-        margin: 0 -15px;
-    }
-
-    .modal-dialog {
-        margin: 0.5rem;
-    }
-
-    .filter-panel .row {
-        margin: 0;
-    }
-
-    .filter-panel .col-md-6 {
-        padding: 0 5px;
-    }
-}
-
-/* Improved Touch Targets */
-@media (max-width: 768px) {
-    .btn {
-        padding: 0.75rem 1rem;
-        min-height: 44px;
-    }
-
-    .form-control,
-    .form-select {
-        min-height: 44px;
-    }
-
-    td .badge {
-        padding: 0.5rem 0.75rem;
-    }
-}
-
-/* Dropdown responsif untuk kategori panjang */
-@media (max-width: 576px) {
-    select.form-select option {
-        white-space: normal;
-        word-wrap: break-word;
-    }
-    
-    .form-select {
-        padding-right: 2rem;
-        text-overflow: ellipsis;
-    }
-}
-
-/* Tambahkan di bagian bawah file */
-
-/* Action buttons responsive styling */
-.btn-sm {
-    padding: 0.25rem 0.5rem;
-    font-size: 0.875rem;
-    border-radius: 0.2rem;
-}
-
-/* Increase tap target size on mobile */
+/* Tampilkan overlay saat sidebar terbuka di mobile */
 @media (max-width: 767.98px) {
-    .btn-sm {
-        padding: 0.375rem 0.75rem;
-        margin-bottom: 0.25rem;
-    }
-    
-    /* Stack buttons vertically on very small screens */
-    @media (max-width: 575.98px) {
-        .btn-sm {
-            display: block;
-            width: 100%;
-            margin-right: 0 !important;
-            margin-bottom: 0.5rem;
-        }
-    }
-}
-
-/* Add a little hover effect */
-.btn-sm:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-    transition: all 0.2s ease;
-}
-
-/* Add these styles to the bottom of the file */
-
-/* Action button container */
-.action-btn-container {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    justify-content: flex-start;
-    min-width: 150px;
-}
-
-/* Action buttons styling */
-.action-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    white-space: nowrap;
-    padding: 0.5rem 0.75rem;
-    font-size: 0.875rem;
-    border-radius: 0.375rem;
-    transition: all 0.2s;
-}
-
-.action-btn i {
-    margin-right: 0.35rem;
-    font-size: 0.9rem;
-}
-
-/* Button colors */
-.btn-warning.action-btn {
-    background-color: #ffc107;
-    color: #212529;
-}
-
-.btn-danger.action-btn {
-    background-color: #dc3545;
-    color: #fff;
-}
-
-.action-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 2px 5px rgba(0,0,0,0.15);
-}
-
-/* Make sure DataTables doesn't truncate content */
-.dataTable td, .dataTable th {
-    white-space: nowrap;
-    vertical-align: middle;
-}
-
-/* Responsive styling for action buttons */
-@media (max-width: 767.98px) {
-    .action-btn-container {
-        min-width: 110px;
-        flex-direction: column;
-        gap: 0.25rem;
-    }
-    
-    .action-btn {
-        width: 100%;
-        padding: 0.375rem 0.5rem;
-        font-size: 0.8rem;
-    }
-    
-    .action-btn i {
-        font-size: 0.85rem;
-    }
-}
-
-/* For very small screens */
-@media (max-width: 575.98px) {
-    .action-btn i {
-        margin-right: 0;
-    }
-    
-    .action-btn span {
-        display: none;
-    }
-}
-
-/* Improved table responsiveness */
-.table-responsive {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-}
-
-/* Custom scrollbar for better UX */
-.table-responsive::-webkit-scrollbar {
-    height: 8px;
-}
-
-.table-responsive::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    border-radius: 4px;
-}
-
-.table-responsive::-webkit-scrollbar-thumb {
-    background: #888;
-    border-radius: 4px;
-}
-
-.table-responsive::-webkit-scrollbar-thumb:hover {
-    background: #555;
-}
-
-/* Fix for mobile tables */
-@media (max-width: 767.98px) {
-    .table {
-        min-width: 650px;
-    }
-    
-    .dataTable td, .dataTable th {
-        padding: 0.5rem 0.75rem;
-    }
-    
-    div.dataTables_wrapper div.dataTables_filter input {
-        width: 140px;
-    }
-}
-
-/* Carousel di modal penyelesaian */
-#penyelesaianPhotoCarousel {
-    max-height: 500px;
-    margin: 0 auto;
-    background-color: rgba(0, 0, 0, 0.05);
-    border-radius: 8px;
-    overflow: hidden;
-}
-
-#penyelesaianPhotoCarousel .carousel-item {
-    text-align: center;
-}
-
-#penyelesaianPhotoCarousel img {
-    max-height: 500px;
-    width: auto;
-    max-width: 100%;
-    margin: 0 auto;
-    object-fit: contain;
-}
-
-#penyelesaianPhotoCarousel .carousel-control-prev,
-#penyelesaianPhotoCarousel .carousel-control-next {
-    background-color: rgba(0, 0, 0, 0.2);
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    top: 50%;
-    transform: translateY(-50%);
-    margin: 0 10px;
-}
-
-/* Responsif untuk mobile */
-@media (max-width: 767.98px) {
-    #penyelesaianPhotoCarousel {
-        max-height: 300px;
-    }
-    
-    #penyelesaianPhotoCarousel img {
-        max-height: 300px;
-    }
-}
-
-/* Styling untuk dropdown dengan optgroup */
-optgroup {
-    font-weight: bold;
-    font-style: normal;
-    color: var(--siemens-blue);
-    background-color: var(--siemens-light);
-    padding: 5px;
-}
-
-optgroup option {
-    font-weight: normal;
-    padding-left: 15px;
-    color: #333;
-    background-color: #fff;
-}
-
-/* Perbaikan untuk tampilan mobile */
-@media (max-width: 767.98px) {
-    select.form-select {
-        font-size: 0.9rem;
-        /* Ukuran font lebih kecil untuk mobile */
-    }
-    
-    select.form-select option, 
-    select.form-select optgroup {
-        font-size: 0.9rem;
-        /* Ukuran font lebih kecil untuk mobile */
-    }
-}
-
-/* Solusi untuk teks panjang di tabel */
-.text-truncate-custom {
-    max-width: 200px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: inline-block;
-}
-
-.description-cell {
-    max-width: 200px;
-    position: relative;
-}
-
-@media (max-width: 768px) {
-    .text-truncate-custom {
-        max-width: 150px;
-    }
-    
-    .description-cell {
-        max-width: 150px;
-    }
-}
-
-/* Styling untuk tooltip */
-.custom-tooltip {
-    position: relative;
-    display: inline-block;
-    cursor: pointer;
-}
-
-.custom-tooltip .tooltip-text {
-    visibility: hidden;
-    width: 300px;
-    background-color: #333;
-    color: #fff;
-    text-align: left;
-    border-radius: 6px;
-    padding: 10px;
-    position: absolute;
-    z-index: 1;
-    bottom: 125%;
-    left: 50%;
-    transform: translateX(-50%);
-    opacity: 0;
-    transition: opacity 0.3s;
-    white-space: normal;
-    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-    font-size: 13px;
-    line-height: 1.4;
-}
-
-.custom-tooltip .tooltip-text::after {
-    content: "";
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    margin-left: -5px;
-    border-width: 5px;
-    border-style: solid;
-    border-color: #333 transparent transparent transparent;
-}
-
-.custom-tooltip:hover .tooltip-text {
-    visibility: visible;
-    opacity: 1;
-}
-
-/* Styling untuk tampilan deskripsi masalah */
-.description-container {
-    display: flex;
-    align-items: flex-start;
-    flex-wrap: wrap;
-}
-
-.short-description {
-    display: inline;
-    margin-right: 5px;
-}
-
-.view-description {
-    font-size: 0.85rem;
-    color: var(--siemens-blue) !important;
-    text-decoration: none;
-    white-space: nowrap;
-    cursor: pointer;
-}
-
-.view-description:hover {
-    text-decoration: underline;
-}
-
-/* Modal untuk deskripsi lengkap */
-.description-modal .modal-body {
-    white-space: pre-line;
-    max-height: 60vh;
-    overflow-y: auto;
-    font-size: 0.95rem;
-    line-height: 1.5;
-    padding: 1.5rem;
-}
-
-/* Fix untuk masalah modal backdrop */
-body.modal-open {
-    overflow: hidden;
-    padding-right: 0 !important;
-}
-
-.modal-backdrop + .modal-backdrop {
-    z-index: 1050;
-}
-
-/* Responsive adjustment untuk tabel */
-@media (max-width: 767.98px) {
-    .description-container {
-        flex-direction: column;
-    }
-    .view-description {
-        margin-top: 4px;
-    }
-}
-
-/* Styling untuk dropdown aksi */
-.dropdown-item {
-    display: flex;
-    align-items: center;
-    padding: 0.5rem 1rem;
-}
-
-.dropdown-item:hover {
-    background-color: #f8f9fa;
-}
-
-.dropdown-menu {
-    min-width: 10rem;
-    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
-    border-radius: 0.375rem;
-}
-
-/* Perbaikan untuk mobile */
-@media (max-width: 767.98px) {
-    .dropdown-menu {
-        position: fixed;
-        right: 10px;
-        width: auto;
-    }
-    
-    .btn-secondary.dropdown-toggle {
-        padding: 0.25rem 0.5rem;
-    }
+  .sb-sidenav-toggled .sidebar-overlay {
+    display: block;
+  }
 }

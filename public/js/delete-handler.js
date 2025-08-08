@@ -1,3 +1,9 @@
+$.ajaxSetup({
+    headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    }
+});
+
 document.addEventListener('DOMContentLoaded', function() {
     // Delegasi event untuk menangani tombol delete di dalam dropdown
     $(document).on('click', '.dropdown-item.delete-btn', function(e) {
@@ -7,6 +13,9 @@ document.addEventListener('DOMContentLoaded', function() {
         const deleteUrl = $(this).data('delete-url');
         const returnUrl = $(this).data('return-url');
         const id = $(this).data('id');
+        
+        console.log('Delete requested for ID:', id);
+        console.log('Delete URL:', deleteUrl);
         
         // Show confirmation dialog using SweetAlert2
         Swal.fire({
@@ -21,6 +30,16 @@ document.addEventListener('DOMContentLoaded', function() {
             reverseButtons: true
         }).then((result) => {
             if (result.isConfirmed) {
+                // Show loading state
+                Swal.fire({
+                    title: 'Memproses...',
+                    text: 'Sedang menghapus laporan',
+                    allowOutsideClick: false,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                });
+                
                 // Send AJAX DELETE request
                 $.ajax({
                     url: deleteUrl,
@@ -30,6 +49,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         ref: returnUrl.includes('sejarah') ? 'sejarah' : 'dashboard'
                     },
                     success: function(response) {
+                        console.log('Delete response:', response);
                         if (response.success) {
                             // Show success message
                             Swal.fire({
@@ -42,13 +62,26 @@ document.addEventListener('DOMContentLoaded', function() {
                                 // Reload DataTable
                                 $('.dataTable').DataTable().ajax.reload();
                             });
+                        } else {
+                            // Handle non-success response
+                            Swal.fire(
+                                'Error!',
+                                response.message || 'Terjadi kesalahan saat menghapus laporan.',
+                                'error'
+                            );
                         }
                     },
                     error: function(xhr) {
-                        // Show error message
+                        console.error('Delete error:', xhr);
+                        // Show error message with details if available
+                        let errorMsg = 'Terjadi kesalahan saat menghapus laporan.';
+                        if (xhr.responseJSON && xhr.responseJSON.message) {
+                            errorMsg = xhr.responseJSON.message;
+                        }
+                        
                         Swal.fire(
                             'Error!',
-                            'Terjadi kesalahan saat menghapus laporan.',
+                            errorMsg,
                             'error'
                         );
                     }

@@ -185,47 +185,49 @@ class laporanController extends Controller
     public function destroy(Request $request, $id)
     {
         try {
+            // Cari laporan yang akan dihapus
             $laporan = laporan::findOrFail($id);
             
-            // Hapus file foto jika ada
-            if (!empty($laporan->Foto) && is_array($laporan->Foto)) {
-                foreach ($laporan->Foto as $foto) {
-                    if (file_exists(public_path('images/' . $foto))) {
-                        unlink(public_path('images/' . $foto));
-                    }
-                }
-            }
-            
-            // Hapus juga penyelesaian dan foto-fotonya jika ada
+            // Periksa apakah laporan memiliki penyelesaian dan hapus jika ada
             if ($laporan->penyelesaian) {
-                $penyelesaian = $laporan->penyelesaian;
-                if (!empty($penyelesaian->Foto) && is_array($penyelesaian->Foto)) {
-                    foreach ($penyelesaian->Foto as $foto) {
-                        if (file_exists(public_path('images/' . $foto))) {
-                            unlink(public_path('images/' . $foto));
+                // Hapus foto penyelesaian jika ada
+                if (!empty($laporan->penyelesaian->Foto) && is_array($laporan->penyelesaian->Foto)) {
+                    foreach ($laporan->penyelesaian->Foto as $foto) {
+                        $path = public_path('images/' . $foto);
+                        if (file_exists($path)) {
+                            unlink($path);
                         }
                     }
                 }
-                $penyelesaian->delete();
+                
+                // Hapus record penyelesaian
+                $laporan->penyelesaian->delete();
+            }
+            
+            // Hapus foto laporan jika ada
+            if (!empty($laporan->Foto) && is_array($laporan->Foto)) {
+                foreach ($laporan->Foto as $foto) {
+                    $path = public_path('images/' . $foto);
+                    if (file_exists($path)) {
+                        unlink($path);
+                    }
+                }
             }
             
             // Hapus laporan
             $laporan->delete();
             
-            // Tentukan URL kembali berdasarkan referer
-            $referer = $request->input('ref', 'dashboard');
-            $message = ($referer == 'sejarah') 
-                ? 'Laporan berhasil dihapus dari riwayat.' 
-                : 'Laporan berhasil dihapus.';
-                
+            // Return success response
             return response()->json([
                 'success' => true,
-                'message' => $message
+                'message' => 'Laporan berhasil dihapus'
             ]);
+            
         } catch (\Exception $e) {
+            \Log::error('Error deleting laporan: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Gagal menghapus laporan. Error: ' . $e->getMessage()
+                'message' => 'Gagal menghapus laporan: ' . $e->getMessage()
             ], 500);
         }
     }
