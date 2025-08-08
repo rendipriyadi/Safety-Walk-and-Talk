@@ -12,12 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('laporan', function (Blueprint $table) {
-            // Mengubah kolom Foto menjadi TEXT untuk menampung lebih banyak data
             $table->text('Foto')->nullable()->change();
         });
 
         Schema::table('penyelesaian', function (Blueprint $table) {
-            // Mengubah kolom Foto menjadi TEXT juga di tabel penyelesaian
             $table->text('Foto')->nullable()->change();
         });
     }
@@ -28,7 +26,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('laporan', function (Blueprint $table) {
-            // Kembalikan ke string jika diperlukan (sesuaikan panjangnya)
             $table->string('Foto', 255)->nullable()->change();
         });
 

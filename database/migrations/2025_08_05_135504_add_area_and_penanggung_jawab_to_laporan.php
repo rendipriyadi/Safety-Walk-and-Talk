@@ -12,8 +12,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('laporan', function (Blueprint $table) {
-            // Tambah kolom baru untuk relasi ke struktur baru
-            // Izinkan null sementara untuk migrasi data
             $table->foreignId('area_id')->nullable()->after('departemen_supervisor_id');
             $table->foreignId('penanggung_jawab_id')->nullable()->after('area_id');
         });

@@ -87,7 +87,7 @@
 </div>
 
 <style>
-/* Compact styles for filter panel */
+
 .filter-panel .form-control,
 .filter-panel .form-select {
     height: calc(1.4em + 0.4rem + 2px);

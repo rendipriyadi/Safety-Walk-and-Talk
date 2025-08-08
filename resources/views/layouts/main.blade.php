@@ -12,8 +12,8 @@
     <link rel="preload" href="{{ asset('css/styles.css') }}" as="style">
     
     <!-- Stylesheets -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https:
+    <link href="https:
     <link href="{{ asset('css/styles.css') }}?v={{ time() }}" rel="stylesheet" />
     <link href="{{ asset('css/datatables.css') }}?v={{ time() }}" rel="stylesheet" />
     <link href="{{ asset('css/style-components.css') }}?v={{ time() }}" rel="stylesheet" />
@@ -26,7 +26,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     
     <style>
-    /* Fix cepat untuk layout di semua perangkat */
+   
     @media (max-width: 767.98px) {
         #layoutSidenav_content {
             margin-left: 0 !important;
@@ -38,7 +38,7 @@
         }
     }
     
-    /* Fix untuk modal backdrop */
+   
     .modal {
         z-index: 1050 !important;
     }
@@ -47,7 +47,7 @@
         z-index: 1040 !important;
     }
     
-    /* Pastikan body scrollbar tetap ada saat modal terbuka pada perangkat besar */
+   
     @media (min-width: 768px) {
         body.modal-open {
             overflow: auto !important;
@@ -130,30 +130,30 @@
     </div>
 
     <!-- Scripts -->
-    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https:
+    <script src="https:
     <script src="{{ asset('js/scripts.js') }}?v={{ time() }}_{{ rand(1000, 9999) }}"></script>
     <script src="{{ asset('js/area-station.js') }}?v={{ time() }}_{{ rand(1000, 9999) }}"></script>
     <script src="{{ asset('js/filter-area-station.js') }}?v={{ time() }}_{{ rand(1000, 9999) }}"></script>
     <script src="{{ asset('js/filters.js') }}?v={{ time() }}"></script>
     <script src="{{ asset('js/toast-init.js') }}?v={{ time() }}"></script>
-    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
-    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https:
+    <script src="https:
     <script src="{{ asset('js/datatables-init.js') }}?v={{ time() }}_{{ rand(1000, 9999) }}"></script>
     <script src="{{ asset('js/filter-icon.js') }}"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https:
     <script src="{{ asset('js/delete-handler.js') }}"></script>
     <script src="{{ asset('js/modal-handlers.js') }}?v={{ time() }}_{{ rand(1000, 9999) }}"></script>
     <script src="{{ asset('js/status-badge.js') }}?v={{ time() }}"></script>
     
     <script>
-    // Modal cleanup fix - improved version
+    
     document.addEventListener('DOMContentLoaded', function() {
-        // Saat modal selesai ditutup, periksa apakah masih ada modal lain yang terbuka
+        
         $(document).on('hidden.bs.modal', '.modal', function() {
             const stillOpen = $('.modal.show').length > 0;
             
-            // Jika tidak ada modal yang terbuka, bersihkan elemen backdrop dan class modal
+            
             if (!stillOpen) {
                 setTimeout(function() {
                     $('.modal-backdrop').remove();
@@ -166,7 +166,7 @@
             console.log('Modal closed, others still open:', stillOpen);
         });
         
-        // Memastikan sidebar mobile menutup saat klik di luar sidebar
+        
         $(document).on('click', function(e) {
             const windowWidth = window.innerWidth;
             if (windowWidth < 768 && 

@@ -58,9 +58,9 @@
             font-size: 10px;
         }
         .foto-masalah {
-            max-width: 70px; /* Foto lebih kecil untuk mengakomodasi lebih banyak foto */
+            max-width: 70px;
             height: auto;
-            margin: 2px; /* Margin lebih kecil */
+            margin: 2px;
         }
         .no-image {
             font-style: italic;
@@ -73,17 +73,17 @@
             margin-top: 8px;
             padding-top: 5px;
         }
-        /* Memperbaiki tampilan untuk deskripsi panjang */
+       
         .deskripsi-cell {
             font-size: 11px;
             line-height: 1.4;
         }
         .deskripsi-text {
             display: block;
-            margin-bottom: 8px; /* Jarak antara teks dan foto */
+            margin-bottom: 8px;
             word-wrap: break-word;
         }
-        /* Grid layout untuk banyak foto */
+       
         .foto-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, 70px);

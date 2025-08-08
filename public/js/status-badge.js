@@ -2,12 +2,12 @@
  * Helper functions to standardize status badges throughout the application
  */
 document.addEventListener('DOMContentLoaded', function() {
-    // Apply consistent styling to all status badges
+    
     function initStatusBadges() {
         document.querySelectorAll('.badge[data-status]').forEach(badge => {
             const status = badge.getAttribute('data-status').toLowerCase();
             
-            // Clear any existing classes
+            
             badge.classList.remove(
                 'badge-primary', 
                 'badge-success', 
@@ -19,7 +19,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 'badge-pending'
             );
             
-            // Apply standard class
+            
             switch(status) {
                 case 'ditugaskan':
                     badge.classList.add('badge-ditugaskan');
@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    // Create a badge for status
+    
     window.createStatusBadge = function(status) {
         const statusLC = status.toLowerCase();
         let badgeClass = 'badge-secondary';
@@ -64,10 +64,10 @@ document.addEventListener('DOMContentLoaded', function() {
         return `<span class="badge ${badgeClass}" data-status="${statusLC}">${status}</span>`;
     }
 
-    // Initialize badges on page load
+    
     initStatusBadges();
     
-    // Re-initialize badges after AJAX updates (DataTables)
+    
     if (typeof $.fn.dataTable !== 'undefined') {
         $(document).on('draw.dt', function() {
             initStatusBadges();

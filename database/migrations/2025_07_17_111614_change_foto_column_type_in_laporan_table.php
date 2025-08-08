@@ -12,7 +12,6 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('laporan', function (Blueprint $table) {
-            // Change the column type from JSON to STRING
             $table->string('Foto')->nullable()->change();
         });
     }
@@ -23,7 +22,6 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('laporan', function (Blueprint $table) {
-            // Revert the column type back to JSON
             $table->json('Foto')->nullable()->change();
         });
     }

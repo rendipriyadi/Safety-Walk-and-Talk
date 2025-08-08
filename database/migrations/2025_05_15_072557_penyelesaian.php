@@ -9,13 +9,12 @@ return new class extends Migration
     {
         Schema::create('penyelesaian', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('laporan_id'); // Relasi ke tabel laporan
-            $table->timestamp('Tanggal')->nullable(); // Changed from date to timestamp
-            $table->string('Foto')->nullable(); // Foto penyelesaian
-            $table->text('deskripsi_penyelesaian'); // Deskripsi penyelesaian
+            $table->unsignedBigInteger('laporan_id'); 
+            $table->timestamp('Tanggal')->nullable(); 
+            $table->string('Foto')->nullable(); 
+            $table->text('deskripsi_penyelesaian'); 
             $table->timestamps();
 
-            // Foreign key ke tabel laporan
             $table->foreign('laporan_id')->references('id')->on('laporan')->onDelete('cascade');
         });
     }

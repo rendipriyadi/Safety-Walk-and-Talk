@@ -5,9 +5,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const stationSelect = document.getElementById('penanggung_jawab_id');
     const supervisorInput = document.getElementById('supervisor');
 
-    // Data mapping area ke stations dan penanggung jawab
     const areaStationMap = {
-        // Manufaktur (ID: 1)
         '1': {
             allSupervisors: 'Aris Setiawan, Rachmad Haryono, Hadi Djohansyah, Helmy Sundani, Sarifudin Raysan, Bayu Putra Trianto, Joni Rahman, Tri Widardi, Asept Surachaman',
             stations: [
@@ -22,7 +20,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 { id: 9, name: 'General', supervisor: 'Asept Surachaman' }
             ]
         },
-        // QC (ID: 2)
         '2': {
             allSupervisors: 'Ishak Marthen, Sirad Nova Mihardi, Arif Hadi Rizali',
             stations: [
@@ -32,7 +29,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 { id: 13, name: 'General', supervisor: 'Arif Hadi Rizali' }
             ]
         },
-        // Warehouse (ID: 3)
         '3': {
             allSupervisors: 'Suhendra, Wahyu Wahyudin',
             stations: [
@@ -42,21 +38,16 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
 
-    // Update station dropdown berdasarkan area yang dipilih
     function updateStations(areaId) {
-        // Reset station dropdown
         stationSelect.innerHTML = '<option value="">Pilih Station</option>';
         
-        // Jika tidak ada area yang dipilih
         if (!areaId) {
             supervisorInput.value = '';
             return;
         }
         
-        // Tampilkan semua penanggung jawab area
         supervisorInput.value = areaStationMap[areaId].allSupervisors;
         
-        // Isi dropdown stations
         const stations = areaStationMap[areaId].stations;
         stations.forEach(station => {
             const option = document.createElement('option');
@@ -67,7 +58,6 @@ document.addEventListener('DOMContentLoaded', function() {
         
         console.log(`Stations updated for area ID: ${areaId}`);
         
-        // Jika ini adalah form edit, coba pilih station yang tersimpan
         const selectedStation = stationSelect.getAttribute('data-selected');
         if (selectedStation) {
             const options = stationSelect.querySelectorAll('option');
@@ -81,10 +71,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Update supervisor berdasarkan station yang dipilih
     function updateSupervisor(stationId, areaId) {
         if (!stationId || stationId === '') {
-            // Jika station tidak dipilih, tampilkan semua supervisor dari area
             if (areaId) {
                 supervisorInput.value = areaStationMap[areaId].allSupervisors;
             } else {
@@ -93,7 +81,6 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         
-        // Temukan supervisor untuk station yang dipilih
         const area = areaStationMap[areaId];
         if (!area) return;
         
@@ -104,7 +91,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    // Event listeners
     if (areaSelect) {
         areaSelect.addEventListener('change', function() {
             const areaId = this.value;
@@ -120,13 +106,10 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
-    // Initialize form if values exist (important for edit form)
     if (areaSelect && areaSelect.value) {
         updateStations(areaSelect.value);
         
-        // Delay to ensure DOM is fully loaded
         setTimeout(() => {
-            // If edit form has station pre-selected
             if (stationSelect.getAttribute('data-selected')) {
                 const selectedStation = stationSelect.getAttribute('data-selected');
                 const options = stationSelect.querySelectorAll('option');

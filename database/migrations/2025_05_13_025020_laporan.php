@@ -16,7 +16,7 @@ public function up(): void
         $table->string('kategori_masalah');
         $table->text('deskripsi_masalah');
         $table->date('tenggat_waktu');
-        $table->enum('status', ['Ditugaskan', 'Proses', 'Selesai'])->default('Ditugaskan'); // Ubah tipe data ke enum
+        $table->enum('status', ['Ditugaskan', 'Proses', 'Selesai'])->default('Ditugaskan'); 
         $table->timestamps();
 
         $table->foreign('departemen_supervisor_id')

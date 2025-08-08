@@ -16,11 +16,10 @@ return new class extends Migration
             $table->id();
             $table->string('departemen');
             $table->string('supervisor');
-            $table->string('email')->nullable(); // HAPUS ->after('supervisor')
+            $table->string('email')->nullable(); 
             $table->timestamps();
         });
 
-        // Data awal departemen dan supervisor
         DB::table('departemen_supervisors')->insert([
             ['departemen' => 'LV Assembly', 'supervisor' => 'Aris Setiawan', 'email' => 'sirjotaro666@gmail.com'],
             ['departemen' => 'LV Box', 'supervisor' => 'Rachmad Haryono', 'email' => 'sirjotaro666@gmail.com'],

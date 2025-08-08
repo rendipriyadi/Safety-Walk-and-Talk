@@ -6,9 +6,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (!areaSelect || !stationSelect) return;
 
-    // Data mapping area ke stations dan penanggung jawab
+    
     const areaStationMap = {
-        // Manufaktur (ID: 1)
+        
         '1': {
             stations: [
                 { id: 1, name: 'LV Assembly' },
@@ -22,7 +22,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 { id: 9, name: 'General' }
             ]
         },
-        // QC (ID: 2)
+        
         '2': {
             stations: [
                 { id: 10, name: 'QC LV' },
@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 { id: 13, name: 'General' }
             ]
         },
-        // Warehouse (ID: 3)
+        
         '3': {
             stations: [
                 { id: 14, name: 'Warehouse' },
@@ -40,17 +40,17 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
 
-    // Update station dropdown berdasarkan area yang dipilih
+    
     function updateStations(areaId) {
-        // Reset station dropdown
+        
         stationSelect.innerHTML = '<option value="">Semua Station</option>';
         
-        // Jika tidak ada area yang dipilih
+        
         if (!areaId) {
             return;
         }
         
-        // Isi dropdown stations
+        
         const area = areaStationMap[areaId];
         if (area && area.stations) {
             area.stations.forEach(station => {
@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', function() {
         console.log(`Stations updated for area ID: ${areaId}`);
     }
 
-    // Event listeners
+    
     areaSelect.addEventListener('change', function() {
         const areaId = this.value;
         updateStations(areaId);

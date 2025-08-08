@@ -11,7 +11,6 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Buat tabel areas
         Schema::create('areas', function (Blueprint $table) {
             $table->id();
             $table->string('name', 255);
@@ -19,7 +18,6 @@ return new class extends Migration
             $table->softDeletes();
         });
         
-        // Buat tabel penanggung_jawab
         Schema::create('penanggung_jawab', function (Blueprint $table) {
             $table->id();
             $table->foreignId('area_id')->constrained('areas');
@@ -36,7 +34,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        // Hapus tabel dengan urutan terbalik untuk menghindari masalah foreign key
         Schema::dropIfExists('penanggung_jawab');
         Schema::dropIfExists('areas');
     }

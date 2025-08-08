@@ -17,12 +17,11 @@ return new class extends Migration
             $table->json('group_members')->nullable();
         });
 
-        // Add the group entries
         DB::table('departemen_supervisors')->insert([
             [
                 'departemen' => 'LV',
                 'supervisor' => 'Grouped: LV Assembly, LV Box, LV Module',
-                'email' => '', // Will send to multiple emails via group_members
+                'email' => '', 
                 'is_group' => true,
                 'group_members' => json_encode([
                     ['name' => 'LV Assembly', 'supervisor' => 'Aris Setiawan', 'email' => 'sirjotaro666@gmail.com'],
@@ -33,7 +32,7 @@ return new class extends Migration
             [
                 'departemen' => 'QC',
                 'supervisor' => 'Grouped: QC MV, QC LV',
-                'email' => '', // Will send to multiple emails via group_members
+                'email' => '', 
                 'is_group' => true,
                 'group_members' => json_encode([
                     ['name' => 'QC MV', 'supervisor' => 'Ishak Marthen', 'email' => 'sirjotaro666@gmail.com'],
@@ -48,7 +47,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        // Remove the group entries
         DB::table('departemen_supervisors')
             ->where('is_group', true)
             ->delete();

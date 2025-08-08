@@ -12,7 +12,6 @@ class UpdateDepartemenStructureSeeder extends Seeder
      */
     public function run(): void
     {
-        // Perbarui atau buat departemen Manufaktur
         $this->updateOrCreateDepartemen(
             'Manufaktur',
             'Koordinator Manufaktur',
@@ -29,7 +28,6 @@ class UpdateDepartemenStructureSeeder extends Seeder
             ]
         );
 
-        // Perbarui atau buat departemen LV
         $this->updateOrCreateDepartemen(
             'LV',
             'Koordinator LV',
@@ -41,7 +39,6 @@ class UpdateDepartemenStructureSeeder extends Seeder
             ]
         );
 
-        // Perbarui atau buat departemen QC
         $this->updateOrCreateDepartemen(
             'QC',
             'Koordinator QC',

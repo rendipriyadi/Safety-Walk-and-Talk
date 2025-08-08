@@ -1,8 +1,4 @@
-/* Siemens Industrial Experience Design System - Layout Optimization */
-
-/* Font dan Ukuran Dasar */
 :root {
-  /* Warna dasar */
   --siemens-primary: #00205c;
   --siemens-secondary: #00adee;
   --siemens-blue-gradient: linear-gradient(135deg, #00205c 0%, #0078d6 100%);
@@ -14,18 +10,15 @@
   --siemens-warning: #ffc107;
   --siemens-danger: #e60000;
   
-  /* Ukuran font */
   --font-size-base: 0.82rem;
   --font-size-sm: 0.72rem;
   --font-size-lg: 0.9rem;
   
-  /* Spacing */
   --spacing-xs: 0.2rem;
   --spacing-sm: 0.4rem;
   --spacing-md: 0.6rem;
   --spacing-lg: 0.8rem;
   
-  /* Layout structure */
   --sidebar-width: 200px;
   --sidebar-width-collapsed: 0px;
   --header-height: 48px;
@@ -33,7 +26,6 @@
   --content-padding-x: 0.8rem;
   --content-padding-y: 0.8rem;
   
-  /* Radius */
   --border-radius-sm: 0.2rem;
   --border-radius-md: 0.3rem;
   --border-radius-lg: 0.4rem;
@@ -47,7 +39,6 @@ body, html {
   color: #222;
 }
 
-/* ===== LAYOUT STRUCTURE ===== */
 #layoutSidenav {
   display: flex;
   position: fixed;
@@ -58,7 +49,6 @@ body, html {
   overflow: hidden;
 }
 
-/* ===== NAVBAR ===== */
 .sb-topnav {
   background: var(--siemens-primary) !important;
   color: #fff;
@@ -88,7 +78,6 @@ body, html {
   margin-right: 6px;
 }
 
-/* ===== SIDEBAR ===== */
 #layoutSidenav_nav {
   width: var(--sidebar-width);
   flex-shrink: 0;
@@ -141,7 +130,6 @@ body, html {
   text-align: center;
 }
 
-/* ===== MAIN CONTENT ===== */
 #layoutSidenav_content {
   margin-left: var(--sidebar-width);
   width: calc(100% - var(--sidebar-width));
@@ -163,7 +151,6 @@ body, html {
   width: 100%;
 }
 
-/* ===== SIDEBAR TOGGLED STATE ===== */
 .sb-sidenav-toggled #layoutSidenav_nav {
   transform: translateX(-100%);
 }
@@ -173,7 +160,6 @@ body, html {
   width: 100% !important;
 }
 
-/* ===== CARD STRUCTURE ===== */
 .card, .filter-panel {
   border-radius: var(--border-radius-md);
   box-shadow: 0 1px 2px rgba(0,0,0,0.05);
@@ -195,7 +181,6 @@ body, html {
   padding: 0.8rem;
 }
 
-/* ===== DASHBOARD LAYOUT ===== */
 .dashboard-header {
   display: flex;
   align-items: center;
@@ -233,7 +218,6 @@ body, html {
   font-weight: 600;
 }
 
-/* ===== FORM LAYOUT ===== */
 .form-group {
   margin-bottom: 0.6rem;
 }
@@ -250,7 +234,6 @@ body, html {
   min-width: 200px;
 }
 
-/* ===== TABLE LAYOUT ===== */
 .table-responsive {
   overflow-x: auto;
   margin-bottom: 0.8rem;
@@ -275,7 +258,6 @@ body, html {
   flex: 0 0 auto;
 }
 
-/* ===== FILTER PANEL STRUCTURE ===== */
 .filter-panel {
   overflow: hidden;
   transition: max-height 0.3s ease;
@@ -304,7 +286,6 @@ body, html {
   flex: 1 0 200px;
 }
 
-/* ===== RESPONSIVE ADJUSTMENTS ===== */
 @media (max-width: 991.98px) {
   :root {
     --sidebar-width: 180px;
@@ -318,7 +299,6 @@ body, html {
     --content-padding-y: 0.6rem;
   }
   
-  /* Default state pada mobile adalah sidebar tersembunyi */
   #layoutSidenav_nav {
     transform: translateX(-100%);
   }
@@ -328,7 +308,6 @@ body, html {
     width: 100% !important;
   }
   
-  /* Saat toggled, tampilkan sidebar */
   .sb-sidenav-toggled #layoutSidenav_nav {
     transform: translateX(0);
   }
@@ -347,14 +326,12 @@ body, html {
   }
 }
 
-/* Card grid for responsive layouts */
 .card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 0.8rem;
 }
 
-/* Two-column layout for wider screens */
 .two-col-layout {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -367,7 +344,6 @@ body, html {
   }
 }
 
-/* Space utilities */
 .mb-sm { margin-bottom: 0.4rem; }
 .mb-md { margin-bottom: 0.8rem; }
 .mb-lg { margin-bottom: 1.2rem; }
@@ -376,7 +352,6 @@ body, html {
 .mt-md { margin-top: 0.8rem; }
 .mt-lg { margin-top: 1.2rem; }
 
-/* Footer */
 footer {
   height: var(--footer-height);
   font-size: 0.7rem;
@@ -385,7 +360,6 @@ footer {
   padding: 0 !important;
 }
 
-/* Mobile sidebar overlay */
 .sidebar-overlay {
   display: none;
   position: fixed;
@@ -397,7 +371,6 @@ footer {
   z-index: 1015;
 }
 
-/* Tampilkan overlay saat sidebar terbuka di mobile */
 @media (max-width: 767.98px) {
   .sb-sidenav-toggled .sidebar-overlay {
     display: block;

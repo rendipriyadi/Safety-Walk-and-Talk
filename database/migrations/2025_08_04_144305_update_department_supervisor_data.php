@@ -1,5 +1,4 @@
 <?php
-// Migration to update department-supervisor structure
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -14,22 +13,16 @@ class UpdateDepartmentSupervisorData extends Migration
      */
     public function up(): void
     {
-        // First, update existing laporan records to prevent orphaned records
-        // Set all existing records to a temporary value
         laporan::query()->update(['departemen_supervisor_id' => null]);
         
-        // Temporarily disable foreign key checks to allow truncation
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
         
-        // Clear existing data
         DepartemenSupervisor::truncate();
         
-        // Re-enable foreign key checks
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         
-        // Insert area groups with specific IDs
         DepartemenSupervisor::create([
-            'id' => 1, // manufaktur
+            'id' => 1, 
             'departemen' => 'Manufaktur',
             'supervisor' => 'Manufaktur Team',
             'is_group' => true,
@@ -38,7 +31,7 @@ class UpdateDepartmentSupervisorData extends Migration
         ]);
         
         DepartemenSupervisor::create([
-            'id' => 2, // qc
+            'id' => 2, 
             'departemen' => 'QC',
             'supervisor' => 'QC Team',
             'is_group' => true,
@@ -46,14 +39,13 @@ class UpdateDepartmentSupervisorData extends Migration
         ]);
         
         DepartemenSupervisor::create([
-            'id' => 3, // warehouse
+            'id' => 3, 
             'departemen' => 'Warehouse',
             'supervisor' => 'Warehouse Team',
             'is_group' => true,
             'group_members' => ['Suhendra', 'Wahyu Wahyudin']
         ]);
         
-        // Insert individual stations with specific IDs
         $stations = [
             [4, 'LV Assembly', 'Aris Setiawan'],
             [5, 'LV Box', 'Rachmad Haryono'],
@@ -82,13 +74,10 @@ class UpdateDepartmentSupervisorData extends Migration
      */
     public function down(): void
     {
-        // Disable foreign key checks for rollback
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
         
-        // Rollback option
         DepartemenSupervisor::truncate();
         
-        // Re-enable foreign key checks
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
     }
 };

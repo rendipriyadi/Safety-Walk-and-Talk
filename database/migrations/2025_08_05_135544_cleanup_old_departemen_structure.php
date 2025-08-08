@@ -11,14 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // 1. Hapus foreign key constraint dari departemen_supervisor_id
         Schema::table('laporan', function (Blueprint $table) {
             $table->dropForeign(['departemen_supervisor_id']);
             $table->dropColumn('departemen_supervisor_id');
         });
-        
-        // 2. Tidak menghapus tabel departemen_supervisors untuk sementara
-        // Agar aplikasi tetap berfungsi hingga seluruh kode terupdate
     }
 
     /**

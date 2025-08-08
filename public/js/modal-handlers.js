@@ -1,15 +1,15 @@
 document.addEventListener('DOMContentLoaded', function() {
     console.log('modal-handlers.js loaded');
     
-    // Debugging helper untuk melihat apakah modal telah dimuat
+    
     const descModal = document.getElementById('descriptionModal');
     console.log('Description modal found:', descModal ? 'yes' : 'no');
     
-    // Centralized modal management to prevent duplicate handlers
+    
     const modalHandlers = {
         activeModals: [],
         
-        // Track opened modals
+        
         register: function(modalId) {
             if (!this.activeModals.includes(modalId)) {
                 this.activeModals.push(modalId);
@@ -17,12 +17,12 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         },
         
-        // Remove modal from tracking when closed
+        
         unregister: function(modalId) {
             this.activeModals = this.activeModals.filter(id => id !== modalId);
             console.log(`Modal unregistered: ${modalId}`, this.activeModals);
             
-            // Clean up backdrop if this was the last modal
+            
             if (this.activeModals.length === 0) {
                 $('.modal-backdrop').remove();
                 $('body').removeClass('modal-open');
@@ -31,13 +31,13 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
 
-    // Perbaikan untuk modal backdrop yang tidak hilang
+    
     function fixBackdropIssue() {
-        // Observer untuk memantau perubahan class pada body
+        
         const bodyObserver = new MutationObserver(function(mutations) {
             mutations.forEach(function(mutation) {
                 if (mutation.attributeName === 'class') {
-                    // Cek jika body memiliki class modal-open tapi tidak ada modal yang terlihat
+                    
                     if (document.body.classList.contains('modal-open') && document.querySelectorAll('.modal.show').length === 0) {
                         console.log('Detected modal-open but no visible modal, cleaning up...');
                         document.body.classList.remove('modal-open');
@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         bodyObserver.observe(document.body, { attributes: true });
         
-        // Tambahkan event handler untuk tombol close dan klik backdrop
+        
         document.addEventListener('click', function(e) {
             if (e.target.classList.contains('modal') || 
                 e.target.classList.contains('btn-close') || 
@@ -63,11 +63,11 @@ document.addEventListener('DOMContentLoaded', function() {
                         document.body.style.paddingRight = '';
                         document.body.style.overflow = '';
                     }
-                }, 300); // Delay untuk memungkinkan animasi modal selesai
+                }, 300); 
             }
         });
         
-        // Force cleanup setiap kali modal ditutup
+        
         document.body.addEventListener('hidden.bs.modal', function(e) {
             setTimeout(function() {
                 if (document.querySelectorAll('.modal.show').length === 0) {
@@ -80,20 +80,20 @@ document.addEventListener('DOMContentLoaded', function() {
         }, true);
     }
     
-    // Panggil fungsi perbaikan
+    
     fixBackdropIssue();
 
-    // Description modal handler
+    
     $(document).on('click', '.view-description', function(e) {
         e.preventDefault();
         e.stopPropagation();
         console.log('View description clicked');
         
-        // Get description from data attribute
+        
         const description = $(this).data('description');
         console.log('Description data:', description);
         
-        // Find modal element
+        
         const modal = document.getElementById('descriptionModal');
         if (!modal) {
             console.error('Modal element not found!');
@@ -101,7 +101,7 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         
-        // Find modal body
+        
         const modalBody = document.getElementById('descriptionModalBody');
         if (!modalBody) {
             console.error('Modal body element not found!');
@@ -109,24 +109,24 @@ document.addEventListener('DOMContentLoaded', function() {
             return;
         }
         
-        // Set content and show modal
+        
         modalBody.textContent = description;
         
-        // Open modal using Bootstrap's API
+        
         const bsModal = new bootstrap.Modal(modal);
         bsModal.show();
         
-        // Register with our handler
+        
         modalHandlers.register('descriptionModal');
     });
 
-    // Photo modal handler
+    
     $(document).on('click', 'img[data-bs-toggle="modal"][data-bs-target="#modalFotoFull"]', function() {
         const photosData = $(this).data('photos');
         console.log('Photos data:', photosData);
         
         const carouselInner = $('#photoCarousel .carousel-inner');
-        carouselInner.empty(); // Clear old photos
+        carouselInner.empty(); 
         
         const modal = document.getElementById('modalFotoFull');
         modalHandlers.register('modalFotoFull');
@@ -141,7 +141,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 `);
             });
         } else {
-            // Fallback if no photos
+            
             carouselInner.append(`
                 <div class="carousel-item active">
                     <img src="/images/nophoto.jpg" class="d-block w-100 img-fluid rounded" alt="Foto tidak tersedia">
@@ -149,11 +149,11 @@ document.addEventListener('DOMContentLoaded', function() {
             `);
         }
         
-        // Show/hide carousel navigation buttons
+        
         $('#photoCarousel .carousel-control-prev, #photoCarousel .carousel-control-next').toggle(photosData && photosData.length > 1);
     });
 
-    // Solution details modal handler
+    
     $(document).on('click', '.lihat-penyelesaian-btn', function() {
         var id = $(this).data('id');
         var modalBody = $('#modalPenyelesaianBody');
@@ -165,7 +165,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (res.success) {
                 var html = '';
                 
-                // Date section
+                
                 if (res.Tanggal) {
                     html += `<div class="mb-3">
                         <h6 class="fw-bold">Tanggal Penyelesaian:</h6>
@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>`;
                 }
                 
-                // Photo section - convert to carousel if multiple photos
+                
                 html += '<div class="mb-3">';
                 html += '<h6 class="fw-bold">Foto Penyelesaian:</h6>';
                 
@@ -189,7 +189,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     
                     html += '</div>';
                     
-                    // Carousel navigation buttons if more than 1 photo
+                    
                     if (res.Foto.length > 1) {
                         html += `<button class="carousel-control-prev" type="button" data-bs-target="#penyelesaianPhotoCarousel" data-bs-slide="prev">
                             <span class="carousel-control-prev-icon" aria-hidden="true"></span>
@@ -201,14 +201,14 @@ document.addEventListener('DOMContentLoaded', function() {
                         </button>`;
                     }
                     
-                    html += '</div>'; // end carousel
+                    html += '</div>'; 
                 } else {
                     html += '<p class="text-muted">Tidak ada foto penyelesaian.</p>';
                 }
                 
-                html += '</div>'; // end div.mb-3 for photos
+                html += '</div>'; 
                 
-                // Description section
+                
                 if (res.deskripsi_penyelesaian) {
                     html += `<div class="mb-3">
                         <h6 class="fw-bold">Deskripsi Penyelesaian:</h6>
@@ -218,7 +218,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 modalBody.html(html);
                 
-                // Initialize carousel manually
+                
                 if (res.Foto && res.Foto.length > 0) {
                     new bootstrap.Carousel(document.getElementById('penyelesaianPhotoCarousel'), {
                         interval: 5000
@@ -233,12 +233,12 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    // General modal cleanup on close
+    
     $(document).on('hidden.bs.modal', '.modal', function(e) {
         const modalId = this.id;
         console.log(`Modal hidden: ${modalId}`);
         
-        // Unregister this modal
+        
         modalHandlers.unregister(modalId);
     });
 });

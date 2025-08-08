@@ -1,5 +1,4 @@
-$(document).ready(function() {
-    // Global DataTables configuration for more compact tables
+$(document).ready(function() {=
     $.extend(true, $.fn.dataTable.defaults, {
         dom: "<'row'<'col-sm-6'l><'col-sm-6'f>>" +
              "<'row'<'col-sm-12'tr>>" +
@@ -25,18 +24,14 @@ $(document).ready(function() {
         columnDefs: [
             { className: "align-middle", targets: "_all" }
         ],
-        drawCallback: function(settings) {
-            // Apply consistent styling to elements after each draw
+        drawCallback: function(settings) {=
             $(this).find('tbody tr').css('height', '32px');
-            
-            // Initialize status badges
             if (typeof window.initStatusBadges === 'function') {
                 window.initStatusBadges();
             }
         }
     });
 
-    // Dashboard table
     if ($('#laporanTable').length) {
         var table = $('#laporanTable').DataTable({
             processing: true,
@@ -56,14 +51,11 @@ $(document).ready(function() {
                     name: 'deskripsi_masalah', 
                     render: function(data, type, row) {
                         if (type === 'display') {
-                            // Pastikan data tidak null
                             if (!data) return '';
                             
-                            // Sanitasi data dan batasi panjang
                             const safeText = String(data).replace(/</g, '&lt;').replace(/>/g, '&gt;');
                             const maxLength = 50;
                             
-                            // Jika teks melebihi panjang maksimum, tambahkan ellipsis dan link detail
                             if (safeText.length > maxLength) {
                                 return safeText.substring(0, maxLength) + '... ' +
                                     '<a href="#" class="view-description" data-description="' + 
@@ -114,7 +106,6 @@ $(document).ready(function() {
         });
     }
 
-    // History table
     if ($('#sejarahTable').length) {
         var sejarahTable = $('#sejarahTable').DataTable({
             processing: true,
@@ -134,15 +125,11 @@ $(document).ready(function() {
                     name: 'deskripsi_masalah',
                     render: function(data, type, row) {
                         if (type === 'display') {
-                            // Pastikan data tidak null
                             if (!data) return '';
                             
-                            // Sanitasi data dan batasi panjang
                             const safeText = String(data).replace(/</g, '&lt;').replace(/>/g, '&gt;');
                             const maxLength = 50;
-                            
-                            // Jika teks melebihi panjang maksimum, tambahkan ellipsis dan link detail
-                            if (safeText.length > maxLength) {
+                             if (safeText.length > maxLength) {
                                 return safeText.substring(0, maxLength) + '... ' +
                                     '<a href="#" class="view-description" data-description="' + 
                                     safeText.replace(/"/g, '&quot;') + '">detail</a>';
@@ -190,7 +177,6 @@ $(document).ready(function() {
         });
     }
 
-    // Ensure the filter button is shown
     function ensureFilterButton() {
         var filterBtn = $('#filterIconBtn');
         if (filterBtn.length && $('.dataTables_filter').length) {
@@ -202,13 +188,11 @@ $(document).ready(function() {
         }
     }
 
-    // Add filter button after table is drawn
     $('.dataTable').on('draw.dt', function() {
         ensureFilterButton();
     });
 });
 
-// Format tanggal untuk Indonesia
 function formatTanggalIndonesia(tanggal) {
     if (!tanggal) return '-';
     

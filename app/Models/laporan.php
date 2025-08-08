@@ -9,15 +9,14 @@ class laporan extends Model
 {
     use HasFactory, SoftDeletes;
 
-    // Tentukan nama tabel secara eksplisit
     protected $table = 'laporan';
 
     protected $fillable = [
         'Tanggal',
         'Foto',
-        'departemen_supervisor_id', // Tetap menyimpan untuk backward compatibility
-        'area_id',                  // Kolom baru
-        'penanggung_jawab_id',      // Kolom baru
+        'departemen_supervisor_id', 
+        'area_id',                  
+        'penanggung_jawab_id',      
         'kategori_masalah',
         'deskripsi_masalah',
         'tenggat_waktu',
@@ -40,9 +39,7 @@ class laporan extends Model
      */
     public function getValidPhotosAttribute()
     {
-        // Cek apakah Foto adalah array dan tidak kosong
         if (!empty($this->Foto) && is_array($this->Foto)) {
-            // Filter foto yang valid (berkas ada)
             return collect($this->Foto)->filter(function($foto) {
                 return file_exists(public_path('images/' . $foto));
             })->toArray();
@@ -61,13 +58,11 @@ class laporan extends Model
         return $this->belongsTo(DepartemenSupervisor::class, 'departemen_supervisor_id', 'id');
     }
     
-    // Relasi baru untuk area
     public function area()
     {
         return $this->belongsTo(Area::class);
     }
     
-    // Relasi baru untuk penanggung jawab
     public function penanggungJawab()
     {
         return $this->belongsTo(PenanggungJawab::class);
