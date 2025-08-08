@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\laporan;
 use App\Models\Penyelesaian;
-use App\Models\DepartemenSupervisor; // Tetap pertahankan untuk backward compatibility
-use App\Models\Area; // Model baru
-use App\Models\PenanggungJawab; // Model baru
+use App\Models\DepartemenSupervisor; 
+use App\Models\Area; 
+use App\Models\PenanggungJawab; 
 use Yajra\DataTables\Facades\DataTables;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -19,7 +19,6 @@ class laporanController extends Controller
 {
     public function index()
     {
-        // Get all areas for filter
         $areas = Area::all();
         
         return view('walkandtalk.sejarah', compact('areas'));
@@ -27,7 +26,6 @@ class laporanController extends Controller
 
     public function create()
     {
-        // Get all areas and their penanggung_jawab
         $areas = Area::with('penanggungJawabs')->get();
         return view('walkandtalk.laporan', compact('areas'));
     }
@@ -49,7 +47,6 @@ class laporanController extends Controller
             'tenggat_waktu' => 'required|date',
         ], $messages);
 
-        // Proses upload foto
         $fotoFileNames = [];
         if ($request->hasFile('Foto')) {
             foreach ($request->file('Foto') as $foto) {
@@ -59,7 +56,6 @@ class laporanController extends Controller
             }
         }
 
-        // Buat laporan baru
         $laporan = laporan::create([
             'area_id' => $request->area_id,
             'penanggung_jawab_id' => $request->penanggung_jawab_id,
@@ -70,10 +66,8 @@ class laporanController extends Controller
             'Foto' => count($fotoFileNames) > 0 ? $fotoFileNames : null,
         ]);
 
-        // Kirim email ke penanggung jawab
         $this->sendSupervisorNotifications($laporan);
 
-        // Redirect dengan pesan sukses
         return redirect()->route('dashboard')->with('success', 'Laporan berhasil ditambahkan.');
     }
 
@@ -103,10 +97,8 @@ class laporanController extends Controller
             'status' => 'required|string',
         ], $messages);
 
-        // Cari laporan berdasarkan ID
         $laporan = laporan::findOrFail($id);
         
-        // Simpan data awal sebelum perubahan
         $oldData = [
             'area_id' => $laporan->area_id,
             'penanggung_jawab_id' => $laporan->penanggung_jawab_id,
@@ -116,11 +108,8 @@ class laporanController extends Controller
             'status' => $laporan->status,
         ];
         
-        // Simpan nama area lama untuk perbandingan
         $oldArea = $laporan->area ? $laporan->area->name : '-';
         $oldPenanggungJawab = $laporan->penanggungJawab ? $laporan->penanggungJawab->name : '-';
-
-        // Proses foto
         $existingPhotos = $request->input('existing_photos', []);
         $newlyUploadedPhotos = [];
 
@@ -134,7 +123,6 @@ class laporanController extends Controller
 
         $allPhotos = array_merge($existingPhotos, $newlyUploadedPhotos);
         
-        // Hapus file foto lama yang tidak ada di `existing_photos`
         $oldPhotos = $laporan->Foto ?: [];
         $photosToDelete = array_diff($oldPhotos, $existingPhotos);
         foreach ($photosToDelete as $photo) {
@@ -144,7 +132,6 @@ class laporanController extends Controller
             }
         }
 
-        // Perbarui data di database
         $laporan->update([
             'area_id' => $request->area_id,
             'penanggung_jawab_id' => $request->penanggung_jawab_id,
@@ -155,7 +142,6 @@ class laporanController extends Controller
             'Foto' => count($allPhotos) > 0 ? $allPhotos : null,
         ]);
         
-        // Lacak perubahan yang terjadi
         $perubahan = $this->detectChanges($oldData, [
             'area_id' => $request->area_id,
             'penanggung_jawab_id' => $request->penanggung_jawab_id,
@@ -165,32 +151,25 @@ class laporanController extends Controller
             'status' => $request->status,
         ], $oldArea, $oldPenanggungJawab);
         
-        // Reload laporan untuk mendapatkan data relasi terbaru
         $laporan = laporan::with(['area', 'penanggungJawab'])->find($id);
 
-        // Kirim notifikasi perubahan jika ada perubahan
         if (!empty($perubahan)) {
             $this->sendEditNotifications($laporan, $perubahan);
         }
 
-        // Kirim notifikasi jika status ditugaskan
         if ($request->status == 'Ditugaskan') {
             $this->sendSupervisorNotifications($laporan);
         }
 
-        // Redirect dengan pesan sukses
         return redirect()->route('dashboard')->with('success', 'Laporan berhasil diperbarui.');
     }
 
     public function destroy(Request $request, $id)
     {
         try {
-            // Cari laporan yang akan dihapus
             $laporan = laporan::findOrFail($id);
             
-            // Periksa apakah laporan memiliki penyelesaian dan hapus jika ada
             if ($laporan->penyelesaian) {
-                // Hapus foto penyelesaian jika ada
                 if (!empty($laporan->penyelesaian->Foto) && is_array($laporan->penyelesaian->Foto)) {
                     foreach ($laporan->penyelesaian->Foto as $foto) {
                         $path = public_path('images/' . $foto);
@@ -200,11 +179,9 @@ class laporanController extends Controller
                     }
                 }
                 
-                // Hapus record penyelesaian
                 $laporan->penyelesaian->delete();
             }
             
-            // Hapus foto laporan jika ada
             if (!empty($laporan->Foto) && is_array($laporan->Foto)) {
                 foreach ($laporan->Foto as $foto) {
                     $path = public_path('images/' . $foto);
@@ -214,10 +191,8 @@ class laporanController extends Controller
                 }
             }
             
-            // Hapus laporan
             $laporan->delete();
             
-            // Return success response
             return response()->json([
                 'success' => true,
                 'message' => 'Laporan berhasil dihapus'
@@ -234,12 +209,9 @@ class laporanController extends Controller
 
     public function dashboard()
     {
-        // Hitung total laporan
         $totalLaporan = laporan::count();
         $laporanDitugaskan = laporan::where('status', 'Ditugaskan')->count();
         $laporanSelesai = laporan::where('status', 'Selesai')->count();
-
-        // Get all areas for filter
         $areas = Area::all();
 
         return view('walkandtalk.dashboard', compact(
@@ -291,7 +263,6 @@ class laporanController extends Controller
                 }
             }
 
-            // Buat atau perbarui record penyelesaian
             $penyelesaian = Penyelesaian::updateOrCreate(
                 ['laporan_id' => $laporan->id],
                 [
@@ -309,11 +280,9 @@ class laporanController extends Controller
 
     public function dashboardDatatables(Request $request)
     {
-        // Inisialisasi query dengan filter default
         $query = laporan::with(['area', 'penanggungJawab', 'penyelesaian'])
-            ->where('status', '!=', 'Selesai'); // Semua kecuali status Selesai
+            ->where('status', '!=', 'Selesai'); 
         
-        // Terapkan filter tambahan dari request
         $query = $this->applyFilters($request, $query);
 
         return DataTables::of($query)
@@ -322,7 +291,6 @@ class laporanController extends Controller
                 return Carbon::parse($laporan->created_at)->locale('id')->isoFormat('dddd, D MMMM YYYY');
             })
             ->addColumn('foto', function ($laporan) {
-                // Kode yang sudah ada untuk menampilkan foto
                 if (!empty($laporan->Foto) && is_array($laporan->Foto)) {
                     $foto = $laporan->Foto[0];
                     $fotoPath = asset('images/' . $foto);
@@ -343,20 +311,16 @@ class laporanController extends Controller
                     if ($laporan->penanggungJawab) {
                         $stationName = $laporan->penanggungJawab->station;
                         
-                        // Jika area dan station sama persis, tampilkan hanya area
                         if (strtolower($areaName) === strtolower($stationName)) {
                             $html = '<span class="fw-bold">' . $areaName . '</span>';
                         } 
-                        // Jika station sudah termasuk area (misalnya QC LV sudah mencakup QC), tampilkan format Area (Station)
                         else if (stripos($stationName, $areaName) !== false) {
                             $html = '<span class="fw-bold">' . $areaName . ' (' . $stationName . ')</span>';
                         } 
-                        // Format umum: Area (Station)
                         else {
                             $html = '<span class="fw-bold">' . $areaName . ' (' . $stationName . ')</span>';
                         }
                     } else {
-                        // Jika tidak ada station, tampilkan hanya area
                         $html = '<span class="fw-bold">' . $areaName . '</span>';
                     }
                 }
@@ -364,10 +328,9 @@ class laporanController extends Controller
             })
             ->addColumn('deskripsi_masalah', function ($laporan) {
                 $description = $laporan->deskripsi_masalah;
-                $maxLength = 50; // Jumlah karakter maksimum yang ditampilkan
+                $maxLength = 50; 
                 
                 if (strlen($description) > $maxLength) {
-                    // Potong teks dan tambahkan tombol "Lihat Detail"
                     $shortDescription = substr($description, 0, $maxLength) . '...';
                     return '<div class="description-container">' . 
                            '<span class="short-description">' . e($shortDescription) . '</span>' .
@@ -398,7 +361,6 @@ class laporanController extends Controller
                 return '<a href="' . route('laporan.tindakan', $laporan->id) . '" class="btn btn-sm btn-primary"><i class="fas fa-tasks"></i> Tindakan</a>';
             })
             ->addColumn('aksi', function ($laporan) {
-                // Implementasi dropdown untuk aksi
                 $dropdownId = 'dropdown-' . $laporan->id;
                 
                 $dropdownHtml = '
@@ -420,11 +382,9 @@ class laporanController extends Controller
 
     public function sejarahDatatables(Request $request)
     {
-        // Inisialisasi query dengan filter default status 'Selesai'
         $query = laporan::with(['area', 'penanggungJawab', 'penyelesaian'])
-            ->where('status', 'Selesai'); // Filter default untuk halaman Sejarah
+            ->where('status', 'Selesai'); 
         
-        // Terapkan filter tambahan dari request
         $query = $this->applyFilters($request, $query);
 
         return DataTables::of($query)
@@ -433,7 +393,6 @@ class laporanController extends Controller
                 return Carbon::parse($laporan->created_at)->locale('id')->isoFormat('dddd, D MMMM YYYY');
             })
             ->addColumn('foto', function ($laporan) {
-                // Kode yang sudah ada untuk menampilkan foto
                 if (!empty($laporan->Foto) && is_array($laporan->Foto)) {
                     $foto = $laporan->Foto[0];
                     $fotoPath = asset('images/' . $foto);
@@ -454,30 +413,24 @@ class laporanController extends Controller
                     if ($laporan->penanggungJawab) {
                         $stationName = $laporan->penanggungJawab->station;
                         
-                        // Jika area dan station sama persis, tampilkan hanya area
                         if (strtolower($areaName) === strtolower($stationName)) {
                             $html = '<span class="fw-bold">' . $areaName . '</span>';
                         } 
-                        // Jika station sudah termasuk area (misalnya QC LV sudah mencakup QC), tampilkan format Area (Station)
                         else if (stripos($stationName, $areaName) !== false) {
                             $html = '<span class="fw-bold">' . $areaName . ' (' . $stationName . ')</span>';
                         } 
-                        // Format umum: Area (Station)
                         else {
                             $html = '<span class="fw-bold">' . $areaName . ' (' . $stationName . ')</span>';
                         }
                     } else {
-                        // Jika tidak ada station, tampilkan hanya area
                         $html = '<span class="fw-bold">' . $areaName . '</span>';
                     }
                 }
                 return $html;
             })
             ->addColumn('deskripsi_masalah', function ($laporan) {
-                // Debug deskripsi
                 \Log::info('Deskripsi masalah ID '.$laporan->id.': '.$laporan->deskripsi_masalah);
                 
-                // ... kode yang sudah ada untuk menampilkan deskripsi
                 $shortDesc = \Illuminate\Support\Str::limit($laporan->deskripsi_masalah, 50, '...');
                 return '<div class="description-container">
                     <span class="short-description">'.$shortDesc.'</span>
@@ -507,7 +460,6 @@ class laporanController extends Controller
                 return '<a href="' . route('laporan.tindakan', $laporan->id) . '" class="btn btn-sm btn-primary"><i class="fas fa-tasks"></i> Tindakan</a>';
             })
             ->addColumn('aksi', function ($laporan) {
-                // Implementasi dropdown untuk aksi
                 $dropdownId = 'dropdown-' . $laporan->id;
                 
                 $dropdownHtml = '
@@ -529,11 +481,9 @@ class laporanController extends Controller
 
     public function getSupervisor($id)
     {
-        // Cast $id ke integer untuk memastikan perbandingan numerik yang benar
         $id = (int)$id;
         
-        // Check if this is an area or penanggung_jawab
-        if ($id <= 3) { // IDs 1-3 are areas
+        if ($id <= 3) { 
             $area = Area::with('penanggungJawabs')->find($id);
             
             if (!$area) {
@@ -542,13 +492,11 @@ class laporanController extends Controller
                 ], 404);
             }
             
-            // Return all penanggung jawab names for this area
             $supervisorNames = $area->penanggungJawabs->pluck('name')->toArray();
             return response()->json([
                 'group_members' => $supervisorNames
             ]);
         } else {
-            // This is a specific penanggung_jawab
             $penanggungJawab = PenanggungJawab::find($id);
             
             if (!$penanggungJawab) {
@@ -557,7 +505,6 @@ class laporanController extends Controller
                 ], 404);
             }
             
-            // Return only this specific penanggung_jawab name
             return response()->json([
                 'group_members' => [$penanggungJawab->name]
             ]);
@@ -589,21 +536,16 @@ class laporanController extends Controller
         ]);
     }
 
-    // Download sejarah laporan
     public function downloadSejarah(Request $request)
     {
         try {
-            // Inisialisasi query
             $query = laporan::with(['area', 'penanggungJawab', 'penyelesaian'])
                 ->where('status', 'Selesai');
             
-            // Terapkan filter yang sama dengan tampilan sejarah
             $query = $this->applyFilters($request, $query);
             
-            // Get data
             $laporan = $query->get();
             
-            // Format periode untuk judul
             $periode = 'Semua Waktu';
             if ($request->filled('start_date') && $request->filled('end_date')) {
                 $startDate = Carbon::parse($request->start_date)->locale('id')->isoFormat('D MMMM YYYY');
@@ -611,50 +553,40 @@ class laporanController extends Controller
                 $periode = $startDate . ' - ' . $endDate;
             }
             
-            // Generate PDF
             $pdf = PDF::loadView('walkandtalk.pdf.laporan-selesai', compact('laporan', 'periode'));
             $pdf->setPaper('a4', 'landscape');
             
             return $pdf->download('Laporan-Safety-Walk-and-Talk-' . date('Y-m-d') . '.pdf');
         } catch (\Exception $e) {
-            // Log error
             \Log::error('PDF Generation Error: ' . $e->getMessage());
             return redirect()->back()->with('error', 'Gagal mengunduh laporan: ' . $e->getMessage());
         }
     }
 
-    // Helper function untuk menerapkan filter pada query
     private function applyFilters(Request $request, $query)
     {
-        // Filter tanggal
         if ($request->filled('start_date') && $request->filled('end_date')) {
             $startDate = Carbon::parse($request->start_date)->startOfDay();
             $endDate = Carbon::parse($request->end_date)->endOfDay();
             $query->whereBetween('created_at', [$startDate, $endDate]);
         }
         
-        // Filter area
         if ($request->filled('area_id')) {
             $query->where('area_id', $request->area_id);
         }
         
-        // Filter penanggung jawab / station
         if ($request->filled('penanggung_jawab_id')) {
             $query->where('penanggung_jawab_id', $request->penanggung_jawab_id);
         }
         
-        // Filter kategori masalah
         if ($request->filled('kategori')) {
             $query->where('kategori_masalah', $request->kategori);
         }
         
-        // Filter status (hanya jika secara eksplisit diminta dari form filter)
         if ($request->filled('status')) {
-            // Override filter default jika pengguna secara eksplisit memilih filter status
             $query->where('status', $request->status);
         }
         
-        // Filter tenggat waktu berdasarkan bulan
         if ($request->filled('tenggat_bulan')) {
             $month = $request->tenggat_bulan;
             $query->whereMonth('tenggat_waktu', $month);
@@ -671,14 +603,11 @@ class laporanController extends Controller
         try {
             $laporan = laporan::with(['area', 'penanggungJawab'])->find($laporan->id);
         
-            // Tentukan penerima email berdasarkan penanggung_jawab atau area
             $recipients = [];
         
             if ($laporan->penanggungJawab && $laporan->penanggungJawab->email) {
-                // Jika ada penanggung jawab spesifik
                 $recipients[] = $laporan->penanggungJawab->email;
             } elseif ($laporan->area) {
-                // Jika hanya area yang dipilih, kirim ke semua penanggung jawab area tersebut
                 foreach ($laporan->area->penanggungJawabs as $pj) {
                     if ($pj->email) {
                         $recipients[] = $pj->email;
@@ -686,15 +615,12 @@ class laporanController extends Controller
                 }
             }
         
-            // Hapus duplikat email
             $recipients = array_unique($recipients);
         
-            // Kirim email ke semua penerima
             foreach ($recipients as $email) {
                 Mail::to($email)->send(new LaporanDitugaskanSupervisor($laporan));
             }
         } catch (\Exception $e) {
-            // Log error tapi jangan hentikan aplikasi
             \Log::error("Error sending notification email: " . $e->getMessage());
         }
     }
@@ -712,7 +638,6 @@ class laporanController extends Controller
     {
         $perubahan = [];
         
-        // Buat nama-nama field yang lebih user-friendly
         $fieldNames = [
             'kategori_masalah' => 'Kategori Masalah',
             'deskripsi_masalah' => 'Deskripsi Masalah',
@@ -720,7 +645,6 @@ class laporanController extends Controller
             'tenggat_waktu' => 'Tenggat Waktu',
         ];
         
-        // Periksa perubahan area
         if ($oldData['area_id'] != $newData['area_id']) {
             $newArea = Area::find($newData['area_id'])->name ?? '-';
             $perubahan['Area'] = [
@@ -729,7 +653,6 @@ class laporanController extends Controller
             ];
         }
         
-        // Periksa perubahan penanggung jawab
         if ($oldData['penanggung_jawab_id'] != $newData['penanggung_jawab_id']) {
             $newPJ = PenanggungJawab::find($newData['penanggung_jawab_id'])->name ?? '-';
             $perubahan['Penanggung Jawab'] = [
@@ -738,7 +661,6 @@ class laporanController extends Controller
             ];
         }
         
-        // Periksa perubahan pada field lainnya
         foreach (['kategori_masalah', 'deskripsi_masalah', 'status'] as $field) {
             if ($oldData[$field] != $newData[$field]) {
                 $perubahan[$fieldNames[$field]] = [
@@ -748,7 +670,6 @@ class laporanController extends Controller
             }
         }
         
-        // Periksa perubahan tanggal (format agar lebih mudah dibaca)
         if ($oldData['tenggat_waktu'] != $newData['tenggat_waktu']) {
             $perubahan[$fieldNames['tenggat_waktu']] = [
                 'old' => Carbon::parse($oldData['tenggat_waktu'])->format('d/m/Y'),
@@ -768,14 +689,11 @@ class laporanController extends Controller
     private function sendEditNotifications($laporan, array $perubahan)
     {
         try {
-            // Tentukan penerima email berdasarkan penanggung_jawab atau area
             $recipients = [];
             
             if ($laporan->penanggungJawab && $laporan->penanggungJawab->email) {
-                // Jika ada penanggung jawab spesifik
                 $recipients[] = $laporan->penanggungJawab->email;
             } elseif ($laporan->area) {
-                // Jika hanya area yang dipilih, kirim ke semua penanggung jawab area tersebut
                 foreach ($laporan->area->penanggungJawabs as $pj) {
                     if ($pj->email) {
                         $recipients[] = $pj->email;
@@ -783,25 +701,20 @@ class laporanController extends Controller
                 }
             }
             
-            // Hapus duplikat email
             $recipients = array_unique($recipients);
             
-            // Kirim email ke semua penerima
             foreach ($recipients as $email) {
                 Mail::to($email)->send(new LaporanDieditSupervisor($laporan, $perubahan));
             }
         } catch (\Exception $e) {
-            // Log error tapi jangan hentikan aplikasi
             \Log::error("Error sending edit notification email: " . $e->getMessage());
         }
     }
 
     public function getPenanggungJawab($areaId)
     {
-        // Cast to integer untuk memastikan perbandingan numerik yang benar
         $areaId = (int)$areaId;
         
-        // Cek jika areaId lebih besar dari 3, ini adalah ID penanggung jawab
         if ($areaId > 3) {
             $pj = PenanggungJawab::find($areaId);
             if (!$pj) {
@@ -811,14 +724,12 @@ class laporanController extends Controller
                 ], 404);
             }
             
-            // Untuk Station, hanya return penanggung jawab spesifik
             return response()->json([
                 'success' => true,
                 'supervisors' => [$pj->name]
             ]);
         }
         
-        // Jika areaId 1-3, ini adalah ID area
         $area = Area::find($areaId);
         
         if (!$area) {
@@ -828,7 +739,6 @@ class laporanController extends Controller
             ], 404);
         }
         
-        // Untuk Area, return semua penanggung jawab di area tersebut
         $penanggungJawabs = $area->penanggungJawabs;
         $supervisors = $penanggungJawabs->pluck('name')->toArray();
         
